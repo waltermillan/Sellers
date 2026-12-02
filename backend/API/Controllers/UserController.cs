@@ -1,7 +1,7 @@
 using Core.Entities;
 using Core.DTOs;
 using Core.Interfases;
-using Corer.Helpers;
+using Core.Helpers;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 
