@@ -1,2 +1,5 @@
 # Logs de ejecución del backend
 backend/API/logs/
+bin/
+obj/
+*.user
