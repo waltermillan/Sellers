@@ -1,8 +1,10 @@
+using Microsoft.AspNetCore.Authorization;
 using Core.Entities;
 using Core.Interfases;
 using Core.Services;
 using Microsoft.AspNetCore.Mvc;
 
+[Authorize]
 [ApiController]
 [Route("api/sales")]
 public class SaleDTOController : ControllerBase

@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
-import { provideHttpClient, withInterceptorsFromDi, withFetch } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi, withInterceptors, withFetch } from '@angular/common/http';
+import { authInterceptor } from './services/auth.interceptor';
 import { FormsModule } from '@angular/forms';
 
 import { AppComponent } from './app.component';
@@ -59,7 +60,7 @@ import { InfoSalesHistoricComponent } from './info-sales-historic/info-sales-his
     FormsModule
   ],
   providers: [
-    provideHttpClient(withInterceptorsFromDi(), withFetch())
+    provideHttpClient(withInterceptorsFromDi(), withInterceptors([authInterceptor]), withFetch())
   ],
   bootstrap: [AppComponent]
 })

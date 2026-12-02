@@ -1,9 +1,11 @@
+using Microsoft.AspNetCore.Authorization;
 using Core.Entities;
 using Core.Interfases;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 using System;
 
+[Authorize]
 [ApiController]
 [Route("api/products")]
 public class ProductController : ControllerBase

@@ -1,22 +1,28 @@
+using Microsoft.AspNetCore.Authorization;
+using API.Security;
 using Core.DTOs;
 using Core.Entities;
 using Core.Helpers;
 using Core.Interfases;
 using Microsoft.AspNetCore.Mvc;
 
+[Authorize]
 [ApiController]
 [Route("api/users")]
 public class UserController : ControllerBase
 {
     private readonly IUserRepository _userRepository;
     private readonly ILoggingService _loggingService;
+    private readonly JwtTokenService _tokenService;
 
-    public UserController(IUserRepository userRepository, ILoggingService loggingService)
+    public UserController(IUserRepository userRepository, ILoggingService loggingService, JwtTokenService tokenService)
     {
         _userRepository = userRepository;
         _loggingService = loggingService;
+        _tokenService = tokenService;
     }
 
+    [AllowAnonymous]
     [HttpPost("login")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -34,7 +40,8 @@ public class UserController : ControllerBase
             }
 
             _loggingService.LogInformation($"User '{request.UserName}' authenticated successfully.");
-            return Ok(new { Code = 0, Message = "User authenticated successfully" });
+            var (token, expiresAt) = _tokenService.CreateToken(user);
+            return Ok(new { Code = 0, Message = "User authenticated successfully", Token = token, ExpiresAt = expiresAt });
         }
         catch (Exception ex)
         {

@@ -1,8 +1,10 @@
+using Microsoft.AspNetCore.Authorization;
 using Core.Entities;
 using Core.Interfases;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 
+[Authorize]
 [ApiController]
 [Route("api/sellers")]
 public class SellerController : ControllerBase
