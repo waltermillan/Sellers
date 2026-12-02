@@ -1,4 +1,4 @@
-﻿using Core.Interfases;
+using Core.Interfases;
 using Core.Services;
 using Infrastructure.Logging;
 
@@ -30,6 +30,5 @@ public static class ApplicationServiceExtensions
 
         services.AddScoped<ILoggingService, SerilogLoggingService>();
 
-        services.AddControllers();
     }
 }

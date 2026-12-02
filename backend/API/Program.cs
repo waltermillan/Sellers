@@ -2,8 +2,6 @@ using API.Extensions;
 using Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
-using Serilog.Filters;
-using System.Reflection;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,15 +14,10 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
         builder.Configuration.GetConnectionString("ConnectionDB")
     ));
 
-// Configure logging filters for ASP.NET Core and Entity Framework Core
-builder.Logging.AddFilter("Microsoft", LogLevel.Warning);
-builder.Logging.AddFilter("System", LogLevel.Warning);
 
 // Serilog configuration
 Log.Logger = new LoggerConfiguration()
-    .WriteTo.File("logs/todolist-.log", rollingInterval: RollingInterval.Day) 
-    .Filter.ByExcluding(Matching.FromSource("Microsoft.EntityFrameworkCore"))
-    .Filter.ByExcluding(Matching.FromSource("Microsoft.AspNetCore")) 
+    .WriteTo.File("logs/sellers-.log", rollingInterval: RollingInterval.Day) 
     .CreateLogger();
 
 builder.Services.AddControllers();
