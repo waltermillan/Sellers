@@ -1,4 +1,4 @@
-﻿using Core.Entities;
+using Core.Entities;
 using Core.Interfases;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
@@ -33,7 +33,7 @@ public class SaleController : ControllerBase
         }
         catch (Exception ex)
         {
-            message = "There was an issue retrieving the States. Please try again later.";
+            message = "There was an issue retrieving the sales. Please try again later.";
             _loggingService.LogError(message, ex);
             return StatusCode(500, new { Message = message, Details = ex.Message });
         }
@@ -57,7 +57,7 @@ public class SaleController : ControllerBase
         }
         catch (Exception ex)
         {
-            message = "There was an issue retrieving the States. Please try again later.";
+            message = "There was an issue retrieving the sale. Please try again later.";
             _loggingService.LogError(message, ex);
             return StatusCode(500, new { Message = message, Details = ex.Message });
         }
@@ -82,7 +82,7 @@ public class SaleController : ControllerBase
         }
         catch (Exception ex)
         {
-            message = "There was an issue retrieving the States. Please try again later.";
+            message = "There was an issue creating the sale. Please try again later.";
             _loggingService.LogError(message, ex);
             return StatusCode(500, new { Message = message, Details = ex.Message });
         }
@@ -156,7 +156,7 @@ public class SaleController : ControllerBase
         }
         catch (Exception ex)
         {
-            message = "There was an issue retrieving the States. Please try again later.";
+            message = "There was an issue updating the sale. Please try again later.";
             _loggingService.LogError(message, ex);
             return StatusCode(500, new { Message = message, Details = ex.Message });
         }
@@ -178,7 +178,7 @@ public class SaleController : ControllerBase
         }
         catch (Exception ex)
         {
-            message = "There was an issue retrieving the States. Please try again later.";
+            message = "There was an issue deleting the sale. Please try again later.";
             _loggingService.LogError(message, ex);
             return StatusCode(500, new { Message = message, Details = ex.Message });
         }
