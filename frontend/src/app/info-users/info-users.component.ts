@@ -13,7 +13,7 @@ export class InfoUsersComponent implements OnInit {
   newUser:User = {
     id: 0,
     userName: '',
-    passwordHash: '',
+    password: '',
     createdAt: new Date(),
     updatedAt: new Date()
   }

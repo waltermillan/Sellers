@@ -7,21 +7,19 @@
     <tr>
       <th>ID</th>
       <th>User Name</th>
-      <th>Password</th>
       <th>Created At</th>
       <th>Updated At</th>
-      <th>Actiont</th>
+      <th>Action</th>
     </tr>
     <tbody>
       <tr *ngFor="let u of users">
         <td>{{ u.id }}</td>
         <td style="text-align: left">{{ u.userName }}</td>
-        <td style="text-align: left">********</td>
         <td style="text-align: left">
-          {{ u.createdAt | date : "dd/MM/YYYY" }}
+          {{ u.createdAt | date : "dd/MM/yyyy" }}
         </td>
         <td style="text-align: left">
-          {{ u.updatedAt | date : "dd/MM/YYYY" }}
+          {{ u.updatedAt | date : "dd/MM/yyyy" }}
         </td>
         <td style="text-align: left">
           <ng-container *ngIf="u.userName != 'admin'; else disabledImage">
@@ -57,7 +55,7 @@
         <td>
           <input
             type="password"
-            [(ngModel)]="newUser.passwordHash"
+            [(ngModel)]="newUser.password"
             autocomplete="new-password"
           />
         </td>
