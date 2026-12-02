@@ -35,7 +35,7 @@ public class SaleController : ControllerBase
         {
             message = "There was an issue retrieving the sales. Please try again later.";
             _loggingService.LogError(message, ex);
-            return StatusCode(500, new { Message = message, Details = ex.Message });
+            return StatusCode(500, new { Message = message });
         }
     }
 
@@ -59,7 +59,7 @@ public class SaleController : ControllerBase
         {
             message = "There was an issue retrieving the sale. Please try again later.";
             _loggingService.LogError(message, ex);
-            return StatusCode(500, new { Message = message, Details = ex.Message });
+            return StatusCode(500, new { Message = message });
         }
     }
 
@@ -84,7 +84,7 @@ public class SaleController : ControllerBase
         {
             message = "There was an issue creating the sale. Please try again later.";
             _loggingService.LogError(message, ex);
-            return StatusCode(500, new { Message = message, Details = ex.Message });
+            return StatusCode(500, new { Message = message });
         }
     }
 
@@ -132,7 +132,6 @@ public class SaleController : ControllerBase
             return StatusCode(StatusCodes.Status500InternalServerError, new
             {
                 Message = message,
-                Details = ex.Message
             });
         }
     }
@@ -158,7 +157,7 @@ public class SaleController : ControllerBase
         {
             message = "There was an issue updating the sale. Please try again later.";
             _loggingService.LogError(message, ex);
-            return StatusCode(500, new { Message = message, Details = ex.Message });
+            return StatusCode(500, new { Message = message });
         }
     }
 
@@ -180,7 +179,7 @@ public class SaleController : ControllerBase
         {
             message = "There was an issue deleting the sale. Please try again later.";
             _loggingService.LogError(message, ex);
-            return StatusCode(500, new { Message = message, Details = ex.Message });
+            return StatusCode(500, new { Message = message });
         }
     }
 
@@ -213,7 +212,6 @@ public class SaleController : ControllerBase
             return StatusCode(500, new
             {
                 Message = message,
-                Details = ex.Message
             });
         }
     }

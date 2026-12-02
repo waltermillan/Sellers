@@ -1,4 +1,4 @@
-﻿using Core.Entities;
+using Core.Entities;
 using Core.Interfases;
 using Core.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -36,7 +36,7 @@ public class SaleDTOController : ControllerBase
         {
             message = "There was an issue retrieving the sale. Please try again later.";
             _loggingService.LogError(message, ex);
-            return StatusCode(500, new { Message = message, Details = ex.Message });
+            return StatusCode(500, new { Message = message });
         }
     }
 
@@ -62,7 +62,7 @@ public class SaleDTOController : ControllerBase
         {
             message = "There was an issue retrieving the sales. Please try again later.";
             _loggingService.LogError(message, ex);
-            return StatusCode(500, new { Message = message, Details = ex.Message });
+            return StatusCode(500, new { Message = message });
         }
     }
 }

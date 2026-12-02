@@ -33,7 +33,7 @@ public class ProductController : ControllerBase
         {
             message = "There was an issue retrieving the products. Please try again later.";
             _loggingService.LogError(message, ex);
-            return StatusCode(500, new { Message = message, Details = ex.Message });
+            return StatusCode(500, new { Message = message });
         }
     }
 
@@ -57,7 +57,7 @@ public class ProductController : ControllerBase
         {
             message = "There was an issue retrieving the product. Please try again later.";
             _loggingService.LogError(message, ex);
-            return StatusCode(500, new { Message = message, Details = ex.Message });
+            return StatusCode(500, new { Message = message });
         }
     }
 
@@ -78,7 +78,7 @@ public class ProductController : ControllerBase
         {
             message = "There was an issue creating the product. Please try again later.";
             _loggingService.LogError(message, ex);
-            return StatusCode(500, new { Message = message, Details = ex.Message });
+            return StatusCode(500, new { Message = message });
         }
     }
 
@@ -102,7 +102,7 @@ public class ProductController : ControllerBase
         {
             message = "There was an issue updating the product. Please try again later.";
             _loggingService.LogError(message, ex);
-            return StatusCode(500, new { Message = message, Details = ex.Message });
+            return StatusCode(500, new { Message = message });
         }
     }
 
@@ -123,7 +123,7 @@ public class ProductController : ControllerBase
         {
             message = "There was an issue deleting the product. Please try again later.";
             _loggingService.LogError(message, ex);
-            return StatusCode(500, new { Message = message, Details = ex.Message });
+            return StatusCode(500, new { Message = message });
         }
     }
 }

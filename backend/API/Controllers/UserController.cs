@@ -40,7 +40,7 @@ public class UserController : ControllerBase
         {
             var message = "There was an issue authenticating the user. Please try again later.";
             _loggingService.LogError(message, ex);
-            return StatusCode(500, new { Message = message, Details = ex.Message });
+            return StatusCode(500, new { Message = message });
         }
     }
 
@@ -58,7 +58,7 @@ public class UserController : ControllerBase
         {
             var message = "There was an issue retrieving the users. Please try again later.";
             _loggingService.LogError(message, ex);
-            return StatusCode(500, new { Message = message, Details = ex.Message });
+            return StatusCode(500, new { Message = message });
         }
     }
 
@@ -80,7 +80,7 @@ public class UserController : ControllerBase
         {
             var message = "There was an issue retrieving the user. Please try again later.";
             _loggingService.LogError(message, ex);
-            return StatusCode(500, new { Message = message, Details = ex.Message });
+            return StatusCode(500, new { Message = message });
         }
     }
 
@@ -114,7 +114,7 @@ public class UserController : ControllerBase
         {
             var message = "There was an issue creating the user. Please try again later.";
             _loggingService.LogError(message, ex);
-            return StatusCode(500, new { Message = message, Details = ex.Message });
+            return StatusCode(500, new { Message = message });
         }
     }
 
@@ -145,7 +145,7 @@ public class UserController : ControllerBase
         {
             var message = "There was an issue updating the user. Please try again later.";
             _loggingService.LogError(message, ex);
-            return StatusCode(500, new { Message = message, Details = ex.Message });
+            return StatusCode(500, new { Message = message });
         }
     }
 
@@ -165,7 +165,7 @@ public class UserController : ControllerBase
         {
             var message = "There was an issue deleting the user. Please try again later.";
             _loggingService.LogError(message, ex);
-            return StatusCode(500, new { Message = message, Details = ex.Message });
+            return StatusCode(500, new { Message = message });
         }
     }
 

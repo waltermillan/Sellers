@@ -1,4 +1,4 @@
-﻿using Core.Entities;
+using Core.Entities;
 using Core.Interfases;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
@@ -33,7 +33,7 @@ public class BuyerController : ControllerBase
         {
             message = "There was an issue retrieving the buyers. Please try again later.";
             _loggingService.LogError(message, ex);
-            return StatusCode(500, new { Message = message, Details = ex.Message });
+            return StatusCode(500, new { Message = message });
         }
     }
 
@@ -57,7 +57,7 @@ public class BuyerController : ControllerBase
         {
             message = "There was an issue retrieving the buyer. Please try again later.";
             _loggingService.LogError(message, ex);
-            return StatusCode(500, new { Message = message, Details = ex.Message });
+            return StatusCode(500, new { Message = message });
         }
     }
 
@@ -81,7 +81,7 @@ public class BuyerController : ControllerBase
         {
             message = "There was an issue creating the buyer. Please try again later.";
             _loggingService.LogError(message, ex);
-            return StatusCode(500, new { Message = message, Details = ex.Message });
+            return StatusCode(500, new { Message = message });
         }
     }
 
@@ -105,7 +105,7 @@ public class BuyerController : ControllerBase
         {
             message = "There was an issue updating the buyer. Please try again later.";
             _loggingService.LogError(message, ex);
-            return StatusCode(500, new { Message = message, Details = ex.Message });
+            return StatusCode(500, new { Message = message });
         }
     }
 
@@ -126,7 +126,7 @@ public class BuyerController : ControllerBase
         {
             message = "There was an issue deleting the buyer. Please try again later.";
             _loggingService.LogError(message, ex);
-            return StatusCode(500, new { Message = message, Details = ex.Message });
+            return StatusCode(500, new { Message = message });
         }
     }
 }
