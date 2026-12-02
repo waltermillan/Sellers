@@ -6,10 +6,7 @@ using Serilog.Filters;
 using System.Reflection;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddAutoMapper(Assembly.GetEntryAssembly());
 
-// Register AutoMapper services
-builder.Services.AddAutoMapper(Assembly.GetEntryAssembly());
 builder.Services.ConfigureServices();
 
 builder.Services.ConfigureCors();
