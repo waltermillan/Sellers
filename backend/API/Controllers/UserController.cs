@@ -1,4 +1,5 @@
-﻿using Core.Entities;
+using Core.Entities;
+using Core.DTOs;
 using Core.Interfases;
 using Corer.Helpers;
 using Microsoft.AspNetCore.Mvc;
@@ -21,28 +22,28 @@ public class UserController : ControllerBase
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<IActionResult> Auth(string usr, string psw)
+    public async Task<IActionResult> Auth([FromBody] LoginRequest request)
     {
         try
         {
-            var user = await _userRepository.GetByUsrAsync(usr);
+            var user = await _userRepository.GetByUsrAsync(request.UserName);
 
             if (user is null)
             {
-                _loggingService.LogInformation("Intento de inicio de sesión fallido para el usuario: " + usr);
+                _loggingService.LogInformation("Intento de inicio de sesión fallido para el usuario: " + request.UserName);
                 return Unauthorized(new { Code = 1, Message = "Invalid username or password" });
             }
 
             // Verify if the provided password matches the stored hash
-            var isAuthenticated = PasswordHasher.VerifyPassword(psw, user.PasswordHash);
+            var isAuthenticated = PasswordHasher.VerifyPassword(request.Password, user.PasswordHash);
 
             if (!isAuthenticated)
             {
-                _loggingService.LogInformation("Intento de inicio de sesión fallido para el usuario: " + usr);
+                _loggingService.LogInformation("Intento de inicio de sesión fallido para el usuario: " + request.UserName);
                 return Unauthorized(new { Code = 1, Message = "Invalid username or password" });
             }
 
-            _loggingService.LogInformation($"Usuario '{usr}' autenticado correctamente.");
+            _loggingService.LogInformation($"Usuario '{request.UserName}' autenticado correctamente.");
 
             return Ok(new { Code = 0, Message = "User authenticated successfully" });
 

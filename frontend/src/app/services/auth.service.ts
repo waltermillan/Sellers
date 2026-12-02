@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { GLOBAL_CONFIG  } from '../config/config.global';
 
@@ -14,8 +14,7 @@ export class AuthService {
   login(username: string, password: string): Observable<any> {
 
     const url = `${GLOBAL_CONFIG.apiBaseUrl}users/login`;
-    const params = new HttpParams().set('usr', username).set('psw', password);
-    return this.http.post(url, null, { params });
+    return this.http.post(url, { userName: username, password: password });
   }
 
   logout() {
