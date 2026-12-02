@@ -1,4 +1,4 @@
-﻿using Core.Entities;
+using Core.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Data;
@@ -27,5 +27,9 @@ public class ApplicationDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<Product>().Property(p => p.Price).HasPrecision(9, 2);
+        modelBuilder.Entity<Sale>().Property(s => s.Amount).HasPrecision(12, 2);
+        modelBuilder.Entity<SaleProcessed>().Property(s => s.Amount).HasPrecision(12, 2);
     }
 }
