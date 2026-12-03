@@ -169,6 +169,15 @@ VALUES (
 );
 
 -- ============================================================
+-- Sale amounts: always price x quantity (same rule as the API)
+-- ============================================================
+
+UPDATE T_SALE s
+   SET AMOUNT = (SELECT p.PRICE * s.QUANTITY FROM T_PRODUCT p WHERE p.ID = s.ID_PRODUCT);
+
+COMMIT;
+
+-- ============================================================
 -- Reset identity counters after inserting explicit IDs
 -- ============================================================
 

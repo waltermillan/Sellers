@@ -14,6 +14,8 @@ Sales management application: sellers, buyers, products and sales, with sales pr
   - **Sales processing**: added the missing `SaleProcessed` and `SaleHistoric` controllers; processed sales now show seller, buyer and product names (loaded once per table, no N+1).
   - **Database**: `T_SALE_PROCESSED` created with identity and primary key; `AMOUNT` stored as `NUMBER(12,2)`; demo users with PBKDF2 hashes; identity counters reset after seed data.
   - **Fixes**: Angular date format (`yyyy` instead of week-based `YYYY`), frontend build (missing stylesheets, bundle budget), unused AutoMapper package removed (known vulnerabilities), logging cleanup.
+  - **Business rules**: the sale amount is always calculated on the server (price × quantity) and invalid quantities or products are rejected; sales processing runs as a single atomic operation in the backend (`SalesProcessingService`).
+  - **Privacy**: the buyer's social security number is stored as text, masked in API responses (last 4 digits only) and never written to the logs.
 
 - **21/10/2026**: Sales Processing and History: bulk processing of pending sales into `T_SALE_PROCESSED`, automatic deletion of original sales after processing, and historical records in `T_SALE_HISTORIC`.
 
@@ -149,8 +151,6 @@ The seed data includes three demo users, all with the password **`Demo1234`**:
 ## 🗺️ Roadmap
 
 - Move business logic from controllers to application services
-- Process sales in a single backend transaction (copy, history and deletion)
-- Calculate the sale amount in the backend instead of trusting the client
 - Global exception handling with `ProblemDetails`
 - Integration tests and a GitHub Actions CI pipeline
 
