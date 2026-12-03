@@ -40,13 +40,8 @@ export class UpdateProductsComponent implements OnInit {
       this.updProduct.price = selectedSeller.price;
       this.updProduct.stock = selectedSeller.stock;
       
-      if (typeof selectedSeller.packagingDate === 'string') {
-        this.updProduct.packagingDate = new Date(selectedSeller.packagingDate);
-      } else {
-        this.updProduct.packagingDate = selectedSeller.packagingDate;
-      }
-
-      const formattedDate = this.updProduct.packagingDate?.toISOString().split('T')[0];
+      const formattedDate = String(selectedSeller.packagingDate).substring(0, 10);
+      this.updProduct.packagingDate = new Date(formattedDate);
       this.productForm.controls['packagingDate'].setValue(formattedDate);
       } 
       else {

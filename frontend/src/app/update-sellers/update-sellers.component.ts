@@ -60,13 +60,8 @@ export class UpdateSellersComponent {
         this.updSeller.name = selectedSeller.name;
         
 
-        if (typeof selectedSeller.birthday === 'string') {
-          this.updSeller.birthday = new Date(selectedSeller.birthday);
-        } else {
-          this.updSeller.birthday = selectedSeller.birthday;
-        }
-  
-        const formattedDate = this.updSeller.birthday?.toISOString().split('T')[0];
+        const formattedDate = String(selectedSeller.birthday).substring(0, 10);
+        this.updSeller.birthday = new Date(formattedDate);
         this.sellerForm.controls['birthday'].setValue(formattedDate);
       } else {
         console.warn('Seller not found.');
