@@ -43,9 +43,9 @@ export class UpdateSellersComponent {
       error: (error) => {
         console.error('Error al cargar vendedores', error);
         if (error.status === 0) {
-          this.showErrorMessage('Could not connect to the server. Check your Internet connection or try again later. successful!');
+          this.showErrorMessage('Could not connect to the server. Check your Internet connection or try again later.');
         } else {
-          this.showErrorMessage('There was an error adding the seller. Please try again.');
+          this.showErrorMessage('There was an error loading the sellers. Please try again.');
         }
       }
     });
@@ -86,7 +86,7 @@ export class UpdateSellersComponent {
       },
       error: (error) => {
         console.error('Error updating seller.', error);
-        this.showErrorMessage('Error updating seller.');
+        this.showErrorMessage(error.status === 400 && error.error?.errors ? (Object.values(error.error.errors)[0] as string[])[0] : 'There was an error updating the seller. Please try again.');
       }
     });
   }

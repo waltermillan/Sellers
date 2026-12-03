@@ -1,3 +1,4 @@
+using Core.Validation;
 using System.ComponentModel.DataAnnotations;
 
 namespace Core.DTOs;
@@ -16,5 +17,6 @@ public class SellerRequest
     public string Name { get; set; }
 
     [Required]
+    [AgeRange(18, 100)]
     public DateTime? Birthday { get; set; }
 }
