@@ -39,7 +39,7 @@ public class UserController : ControllerBase
 
         _loggingService.LogInformation($"User '{request.UserName}' authenticated successfully.");
         var (token, expiresAt) = _tokenService.CreateToken(user);
-        return Ok(new { Code = 0, Message = "User authenticated successfully", Token = token, ExpiresAt = expiresAt });
+        return Ok(new { Code = 0, Message = "User authenticated successfully", Token = token, ExpiresAt = expiresAt, Role = user.Role });
     }
 
     [HttpGet]
@@ -64,6 +64,7 @@ public class UserController : ControllerBase
         return Ok(ToResponse(user));
     }
 
+    [Authorize(Roles = UserRoles.Admin)]
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -89,6 +90,7 @@ public class UserController : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = user.Id }, ToResponse(user));
     }
 
+    [Authorize(Roles = UserRoles.Admin)]
     [HttpPut("{id}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -111,6 +113,7 @@ public class UserController : ControllerBase
         return NoContent();
     }
 
+    [Authorize(Roles = UserRoles.Admin)]
     [HttpDelete("{id}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
@@ -127,6 +130,7 @@ public class UserController : ControllerBase
         Id = user.Id,
         UserName = user.UserName,
         CreatedAt = user.CreatedAt,
-        UpdatedAt = user.UpdatedAt
+        UpdatedAt = user.UpdatedAt,
+        Role = user.Role
     };
 }

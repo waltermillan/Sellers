@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Core.Entities;
@@ -22,4 +22,13 @@ public class User
     [Required]
     [Column("UPDATED_AT")]
     public DateTime UpdatedAt { get; set; }
+    [Required]
+    [Column("ROLE")]
+    public string Role { get; set; } = UserRoles.User;
+}
+
+public static class UserRoles
+{
+    public const string Admin = "Admin";
+    public const string User = "User";
 }

@@ -120,7 +120,7 @@ VALUES (5, 5, 4, 5, 1, 1, DATE '2026-03-05');
 
 -- ============================================================
 -- T_USER
--- Demo users password: Demo1234
+-- Demo users password: Demo1234 (juan.perez is the administrator)
 -- ============================================================
 
 INSERT INTO T_USER (
@@ -174,6 +174,9 @@ VALUES (
 
 UPDATE T_SALE s
    SET AMOUNT = (SELECT p.PRICE * s.QUANTITY FROM T_PRODUCT p WHERE p.ID = s.ID_PRODUCT);
+
+-- juan.perez is the administrator
+UPDATE T_USER SET ROLE = 'Admin' WHERE USERNAME = 'juan.perez';
 
 COMMIT;
 
