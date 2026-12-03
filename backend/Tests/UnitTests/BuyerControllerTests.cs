@@ -1,4 +1,4 @@
-﻿using Core.Entities;
+using Core.Entities;
 using Core.Interfases;
 using Core.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -114,7 +114,7 @@ namespace Tests.UnitTests
         {
             //Arrange
             var mockBuyerRepository = new Mock<IBuyerRepository>();
-            int socialSecurityNumber = 253614759;
+            string socialSecurityNumber = "253614759";
             var jsonFilePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"..\..\..\Data\Buyers\UpdateBuyer_UpdatesBuyer_WhenBuyerIsValid.json");
 
             var buyerJson = File.ReadAllText(jsonFilePath);
