@@ -1,3 +1,4 @@
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient, withInterceptorsFromDi, withFetch } from '@angular/common/http';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';  // Asegúrate de importar ReactiveFormsModule si usas formularios reactivos
@@ -15,7 +16,7 @@ describe('AddSellersComponent', () => {
       ],
       declarations: [AddSellersComponent],
       providers: [
-        provideHttpClient(withInterceptorsFromDi(), withFetch())  // Si usas HttpClient con interceptores, se necesita aquí
+        provideHttpClient(withInterceptorsFromDi(), withFetch()), provideHttpClientTesting()  // Si usas HttpClient con interceptores, se necesita aquí
       ]
     }).compileComponents();
 

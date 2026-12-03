@@ -1,3 +1,4 @@
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient, withInterceptorsFromDi, withFetch } from '@angular/common/http';
 
@@ -11,7 +12,7 @@ describe('SellerService', () => {
     TestBed.configureTestingModule({
       providers: [
         SellerService,
-        provideHttpClient(withInterceptorsFromDi(), withFetch())
+        provideHttpClient(withInterceptorsFromDi(), withFetch()), provideHttpClientTesting()
       ]
     });
 

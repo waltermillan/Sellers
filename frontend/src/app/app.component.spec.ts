@@ -1,3 +1,4 @@
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
 import { AppComponent } from './app.component';
@@ -18,7 +19,7 @@ describe('AppComponent', () => {
         LoginComponent,
       ],
       providers: [
-        provideHttpClient(withInterceptorsFromDi(), withFetch()),
+        provideHttpClient(withInterceptorsFromDi(), withFetch()), provideHttpClientTesting(),
         AuthService
       ]
     }).compileComponents();

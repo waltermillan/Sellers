@@ -1,3 +1,4 @@
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient, withInterceptorsFromDi, withFetch } from '@angular/common/http';
 
@@ -12,7 +13,7 @@ describe('InfoSalesComponent', () => {
       declarations: [InfoSalesComponent],
       providers: [
         InfoSalesComponent,
-        provideHttpClient(withInterceptorsFromDi(), withFetch()) 
+        provideHttpClient(withInterceptorsFromDi(), withFetch()), provideHttpClientTesting() 
       ]
     })
     .compileComponents();
