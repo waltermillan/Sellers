@@ -22,6 +22,7 @@ Sales management application: sellers, buyers, products and sales, with sales pr
   - **Error handling**: global exception handler returning `ProblemDetails`, which replaces the repeated try/catch blocks in the controllers. Foreign key violations, such as deleting a seller who has sales, return 409 Conflict and the UI explains why.
   - **Dates**: fixed dates moving back one day when creating or updating records (local midnight was converted to UTC).
   - **Quality**: GitHub Actions CI that builds and tests the backend (40 tests) and the frontend (34 tests) on every push; frontend tests use a mocked HTTP backend; Swagger supports JWT through the Authorize button; prices are shown with two decimals.
+  - **Roles and validation**: users have a role (Admin or User) and only administrators can manage users, both in the API and in the UI; seller birth dates are validated (no future dates, age between 18 and 100) with a reusable `AgeRange` attribute.
 
 - **21/10/2026**: Sales Processing and History: bulk processing of pending sales into `T_SALE_PROCESSED`, automatic deletion of original sales after processing, and historical records in `T_SALE_HISTORIC`.
 
@@ -139,11 +140,11 @@ Open `http://localhost:4200`.
 
 The seed data includes three demo users, all with the password **`Demo1234`**:
 
-| User |
-|---|
-| `juan.perez` |
-| `maria.lopez` |
-| `carlos.garcia` |
+| User | Role |
+|---|---|
+| `juan.perez` | Admin |
+| `maria.lopez` | User |
+| `carlos.garcia` | User |
 
 ---
 
@@ -152,6 +153,7 @@ The seed data includes three demo users, all with the password **`Demo1234`**:
 - Every endpoint except `POST /api/users/login` requires a valid JWT (`Authorization: Bearer <token>`). Tokens expire after 60 minutes.
 - Passwords are stored as `PBKDF2$iterations$salt$hash` (SHA-256, 100,000 iterations, 16-byte random salt).
 - The API never returns password hashes or internal exception details.
+- Only administrators can create, update or delete users. The role is stored in `T_USER.ROLE` and travels in the JWT.
 
 ---
 
@@ -159,7 +161,7 @@ The seed data includes three demo users, all with the password **`Demo1234`**:
 
 - Move business logic from controllers to application services
 - Integration tests
-- Roles (admin-only user management) and pagination
+- Pagination
 
 ---
 
