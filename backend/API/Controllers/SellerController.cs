@@ -21,10 +21,23 @@ public class SellerController : ControllerBase
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<ActionResult<IEnumerable<SellerResponse>>> GetAll()
+    public async Task<ActionResult<IEnumerable<SellerResponse>>> GetAll([FromQuery] int? page = null, [FromQuery] int? pageSize = null)
     {
-        var sellers = await _sellerRepository.GetAllAsync();
-        return Ok(sellers.Select(ToResponse));
+        // Without paging parameters the whole list is returned
+        if (page is null && pageSize is null)
+        {
+            var sellers = await _sellerRepository.GetAllAsync();
+            return Ok(sellers.Select(ToResponse));
+        }
+
+        var pageNumber = page ?? 1;
+        var size = pageSize ?? 20;
+        if (pageNumber < 1 || size < 1 || size > 100)
+            return BadRequest(new { Message = "page must be 1 or greater and pageSize between 1 and 100." });
+
+        var (items, totalCount) = await _sellerRepository.GetPageAsync(pageNumber, size);
+        Response.Headers["X-Total-Count"] = totalCount.ToString();
+        return Ok(items.Select(ToResponse));
     }
 
     [HttpGet("{id}")]

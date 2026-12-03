@@ -1,4 +1,4 @@
-﻿using Core.Entities;
+using Core.Entities;
 using Core.Interfases;
 using Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
@@ -14,6 +14,18 @@ public class SellerRepository : ISellerRepository
     public async Task<IEnumerable<Seller>> GetAllAsync()
     {
         return await _context.Sellers.ToListAsync();
+    }
+
+    public async Task<(IEnumerable<Seller> Items, int TotalCount)> GetPageAsync(int page, int pageSize)
+    {
+        var totalCount = await _context.Sellers.CountAsync();
+        var items = await _context.Sellers
+            .OrderBy(s => s.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        return (items, totalCount);
     }
 
     public async Task<Seller> GetByIdAsync(int id)
