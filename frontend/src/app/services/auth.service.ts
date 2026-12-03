@@ -5,6 +5,7 @@ import { GLOBAL_CONFIG } from '../config/config.global';
 
 const TOKEN_KEY = 'sellers.token';
 const EXPIRES_KEY = 'sellers.expiresAt';
+const ROLE_KEY = 'sellers.role';
 
 @Injectable({
   providedIn: 'root'
@@ -20,6 +21,7 @@ export class AuthService {
       tap(response => {
         sessionStorage.setItem(TOKEN_KEY, response.token);
         sessionStorage.setItem(EXPIRES_KEY, response.expiresAt);
+        sessionStorage.setItem(ROLE_KEY, response.role);
         this.loggedIn = true;
       })
     );
@@ -28,6 +30,7 @@ export class AuthService {
   logout() {
     sessionStorage.removeItem(TOKEN_KEY);
     sessionStorage.removeItem(EXPIRES_KEY);
+    sessionStorage.removeItem(ROLE_KEY);
     this.loggedIn = false;
   }
 
@@ -49,5 +52,9 @@ export class AuthService {
 
   isLoggedIn() {
     return this.getToken() !== null;
+  }
+
+  isAdmin(): boolean {
+    return this.isLoggedIn() && sessionStorage.getItem(ROLE_KEY) === 'Admin';
   }
 }

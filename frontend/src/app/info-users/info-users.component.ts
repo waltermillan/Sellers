@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { User } from '../models/user.model';
 import { UserService } from '../services/user.service';
 import { MessageService } from '../services/message.service';
+import { AuthService } from '../services/auth.service';
 
 @Component({
   selector: 'app-info-users',
@@ -19,8 +20,13 @@ export class InfoUsersComponent implements OnInit {
   }
   users: User[] = [];
 
+  get isAdmin(): boolean {
+    return this.authService.isAdmin();
+  }
+
   constructor(public messageService: MessageService,
-              private userService:UserService) {
+              private userService:UserService,
+              private authService: AuthService) {
     
   }
 
