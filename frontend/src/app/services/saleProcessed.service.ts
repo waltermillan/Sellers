@@ -18,29 +18,6 @@ export class SaleProcessedService {
   }
 
   
-add(saleProcessed: SaleProcessed) {
-    const url = GLOBAL_CONFIG.apiBaseUrl + 'salesprocessed';
-
-    const headers = new HttpHeaders({
-        'Content-Type': 'application/json'
-    });
-
-    const [dia, mes, anio] = saleProcessed.date.split('/');
-
-    const saleProcessedToSend = {
-        ...saleProcessed,
-        date: new Date(
-            Number(anio),
-            Number(mes) - 1,
-            Number(dia)
-        ).toISOString()
-    };
-
-    console.log(JSON.stringify(saleProcessedToSend));
-
-    return this.http.post(url, saleProcessedToSend, { headers });
-}
-
 addBulk() {
     const url = GLOBAL_CONFIG.apiBaseUrl + 'salesprocessed/bulk';
     return this.http.post(url, null);

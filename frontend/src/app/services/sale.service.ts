@@ -28,11 +28,7 @@ export class SaleService {
 
       const saleToSend = {
           ...sale,
-          date: new Date(
-              Number(anio),
-              Number(mes) - 1,
-              Number(dia)
-          ).toISOString()
+          date: `${anio}-${mes}-${dia}`
       };
 
       console.log(JSON.stringify(saleToSend));

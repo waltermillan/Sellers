@@ -1,9 +1,8 @@
-using Microsoft.AspNetCore.Authorization;
+using Core.DTOs;
 using Core.Entities;
 using Core.Interfases;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Newtonsoft.Json;
-using System;
 
 [Authorize]
 [ApiController]
@@ -23,19 +22,17 @@ public class SaleController : ControllerBase
 
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<ActionResult<IEnumerable<Sale>>> GetAll()
+    public async Task<ActionResult<IEnumerable<SaleResponse>>> GetAll()
     {
-        var message = string.Empty;
         try
         {
             var sales = await _saleRepository.GetAllAsync();
-            return Ok(sales);
+            return Ok(sales.Select(ToResponse));
         }
         catch (Exception ex)
         {
-            message = "There was an issue retrieving the sales. Please try again later.";
+            const string message = "There was an issue retrieving the sales. Please try again later.";
             _loggingService.LogError(message, ex);
             return StatusCode(500, new { Message = message });
         }
@@ -43,39 +40,33 @@ public class SaleController : ControllerBase
 
     [HttpGet("{id}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<ActionResult<Sale>> GetById(int id)
+    public async Task<ActionResult<SaleResponse>> GetById(int id)
     {
-        var message = string.Empty;
         try
         {
             var sale = await _saleRepository.GetByIdAsync(id);
-
-            if (sale is null)
-                return NotFound();
-
-            return Ok(sale);
+            return sale is null ? NotFound() : Ok(ToResponse(sale));
         }
         catch (Exception ex)
         {
-            message = "There was an issue retrieving the sale. Please try again later.";
+            const string message = "There was an issue retrieving the sale. Please try again later.";
             _loggingService.LogError(message, ex);
             return StatusCode(500, new { Message = message });
         }
     }
 
     [HttpPost]
-    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<ActionResult> Create(Sale sale)
+    public async Task<ActionResult<SaleResponse>> Create([FromBody] SaleRequest request)
     {
-        var message = string.Empty;
         try
         {
-            if (sale is null)
-                return BadRequest("Sale object is null");
+            var sale = new Sale();
+            Apply(request, sale);
 
             var pricingError = await ApplyPricingAsync(sale);
             if (pricingError is not null)
@@ -83,31 +74,31 @@ public class SaleController : ControllerBase
 
             await _saleRepository.AddAsync(sale);
 
-            _loggingService.LogInformation($"Sale alta efectuada: {JsonConvert.SerializeObject(sale)}");
-            return CreatedAtAction(nameof(GetById), new { id = sale.Id }, sale);
+            _loggingService.LogInformation($"Sale created: {sale.Id} (product {sale.IdProduct}, quantity {sale.Quantity}, amount {sale.Amount}).");
+            return CreatedAtAction(nameof(GetById), new { id = sale.Id }, ToResponse(sale));
         }
         catch (Exception ex)
         {
-            message = "There was an issue creating the sale. Please try again later.";
+            const string message = "There was an issue creating the sale. Please try again later.";
             _loggingService.LogError(message, ex);
             return StatusCode(500, new { Message = message });
         }
     }
 
-
-
-
     [HttpPut("{id}")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<ActionResult> Update(int id, [FromBody] Sale sale)
+    public async Task<ActionResult> Update(int id, [FromBody] SaleRequest request)
     {
-        var message = string.Empty;
         try
         {
-            if (sale is null || id != sale.Id)
-                return BadRequest();
+            var sale = await _saleRepository.GetByIdAsync(id);
+            if (sale is null)
+                return NotFound();
+
+            Apply(request, sale);
 
             var pricingError = await ApplyPricingAsync(sale);
             if (pricingError is not null)
@@ -115,46 +106,48 @@ public class SaleController : ControllerBase
 
             await _saleRepository.UpdateAsync(sale);
 
-            _loggingService.LogInformation($"Sale actualización efectuada: {JsonConvert.SerializeObject(sale)}");
+            _loggingService.LogInformation($"Sale updated: {sale.Id} (product {sale.IdProduct}, quantity {sale.Quantity}, amount {sale.Amount}).");
             return NoContent();
         }
         catch (Exception ex)
         {
-            message = "There was an issue updating the sale. Please try again later.";
+            const string message = "There was an issue updating the sale. Please try again later.";
             _loggingService.LogError(message, ex);
             return StatusCode(500, new { Message = message });
         }
     }
 
     [HttpDelete("{id}")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult> Delete(int id)
     {
-        var message = string.Empty;
         try
         {
             await _saleRepository.DeleteAsync(id);
-
-            _loggingService.LogInformation($"Sale baja efectuada: {id}");
+            _loggingService.LogInformation($"Sale deleted: {id}.");
             return NoContent();
         }
         catch (Exception ex)
         {
-            message = "There was an issue deleting the sale. Please try again later.";
+            const string message = "There was an issue deleting the sale. Please try again later.";
             _loggingService.LogError(message, ex);
             return StatusCode(500, new { Message = message });
         }
     }
 
+    private static void Apply(SaleRequest request, Sale sale)
+    {
+        sale.IdBuyer = request.IdBuyer!.Value;
+        sale.IdSeller = request.IdSeller!.Value;
+        sale.IdProduct = request.IdProduct!.Value;
+        sale.Date = request.Date!.Value;
+        sale.Quantity = request.Quantity!.Value;
+    }
 
-    // The amount is always calculated on the server (price x quantity); the client value is ignored
+    // The amount is always calculated on the server (price x quantity)
     private async Task<string> ApplyPricingAsync(Sale sale)
     {
-        if (sale.Quantity <= 0)
-            return "Quantity must be greater than zero.";
-
         var product = await _productRepository.GetByIdAsync(sale.IdProduct);
         if (product is null)
             return "The selected product does not exist.";
@@ -162,4 +155,15 @@ public class SaleController : ControllerBase
         sale.Amount = product.Price * sale.Quantity;
         return null;
     }
+
+    private static SaleResponse ToResponse(Sale sale) => new()
+    {
+        Id = sale.Id,
+        IdBuyer = sale.IdBuyer,
+        IdSeller = sale.IdSeller,
+        IdProduct = sale.IdProduct,
+        Date = sale.Date,
+        Amount = sale.Amount,
+        Quantity = sale.Quantity
+    };
 }
