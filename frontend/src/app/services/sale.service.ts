@@ -40,11 +40,6 @@ export class SaleService {
       return this.http.post(url, saleToSend, { headers });
   }
 
-  addBulk() {
-      const url = GLOBAL_CONFIG.apiBaseUrl + 'salesprocessed/bulk';
-      alert('url: ' + url);
-      return this.http.post(url, null);
-  }
 
   update(sale:Sale, id: number){
     const url = GLOBAL_CONFIG.apiBaseUrl + 'sales/' + id;
@@ -56,8 +51,4 @@ export class SaleService {
     return this.http.delete(url);
   }
 
-  deleteBulk() {
-    const url = GLOBAL_CONFIG.apiBaseUrl + 'sales/bulk';
-    return this.http.delete(url);
-  }
 }
