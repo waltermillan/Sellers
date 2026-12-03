@@ -15,7 +15,7 @@
         <td>{{ p.name }}</td>
         <td>{{ p.packagingDate | date : "dd/MM/yyyy" }}</td>
         <td>{{ p.stock }}</td>
-        <td>{{ p.price }}</td>
+        <td>{{ p.price | number:'1.2-2' }}</td>
       </tr>
     </tbody>
   </table>

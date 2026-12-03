@@ -24,7 +24,7 @@
         <td style="text-align: left">{{ s.productName }}</td>
 
         <td style="text-align: left">{{ s.quantity}}</td>
-        <td style="text-align: left">{{ s.amount}}</td>
+        <td style="text-align: left">{{ s.amount | number:'1.2-2' }}</td>
         <td style="text-align: left">{{ s.date | date : "dd/MM/yyyy" }}</td>
       </tr>
     </tbody>

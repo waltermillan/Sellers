@@ -19,7 +19,7 @@
           {{ v.packagingDate | date : "dd/MM/yyyy" }}
         </td>
         <td style="text-align: left">{{ v.stock }}</td>
-        <td style="text-align: left">{{ v.price }}</td>
+        <td style="text-align: left">{{ v.price | number:'1.2-2' }}</td>
         <td style="text-align: left">
           <img
             src="assets/images/trash-alt.svg"
