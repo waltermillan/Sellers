@@ -1,5 +1,7 @@
 # 🧑‍💼 Sellers Project
 
+[![CI](https://github.com/waltermillan/Sellers/actions/workflows/ci.yml/badge.svg)](https://github.com/waltermillan/Sellers/actions/workflows/ci.yml)
+
 Sales management application: sellers, buyers, products and sales, with sales processing and history. Built with **.NET 9 (C#)**, **Oracle Database** and **Angular**.
 
 ---
@@ -16,6 +18,10 @@ Sales management application: sellers, buyers, products and sales, with sales pr
   - **Fixes**: Angular date format (`yyyy` instead of week-based `YYYY`), frontend build (missing stylesheets, bundle budget), unused AutoMapper package removed (known vulnerabilities), logging cleanup.
   - **Business rules**: the sale amount is always calculated on the server (price × quantity) and invalid quantities or products are rejected; sales processing runs as a single atomic operation in the backend (`SalesProcessingService`).
   - **Privacy**: the buyer's social security number is stored as text, masked in API responses (last 4 digits only) and never written to the logs.
+  - **API contracts**: request and response DTOs with validation in every controller (name lengths, non-negative stock, prices that fit `NUMBER(9,2)`, positive quantities); updates return 404 for missing records.
+  - **Error handling**: global exception handler returning `ProblemDetails`, which replaces the repeated try/catch blocks in the controllers. Foreign key violations, such as deleting a seller who has sales, return 409 Conflict and the UI explains why.
+  - **Dates**: fixed dates moving back one day when creating or updating records (local midnight was converted to UTC).
+  - **Quality**: GitHub Actions CI that builds and tests the backend (40 tests) and the frontend (34 tests) on every push; frontend tests use a mocked HTTP backend; Swagger supports JWT through the Authorize button; prices are shown with two decimals.
 
 - **21/10/2026**: Sales Processing and History: bulk processing of pending sales into `T_SALE_PROCESSED`, automatic deletion of original sales after processing, and historical records in `T_SALE_HISTORIC`.
 
@@ -41,7 +47,8 @@ Practice full-stack development with .NET (C#), SQL and Angular (TypeScript), ap
   - `API`: controllers, JWT authentication, configuration
 - **Security**: JWT Bearer authentication, PBKDF2 password hashing, secrets in `user-secrets`
 - **Logging**: Serilog (rolling daily files in `logs/`)
-- **Tests**: xUnit + Moq
+- **Validation and errors**: DTOs with data annotations; global exception handler with `ProblemDetails`
+- **Tests**: xUnit + Moq, run on every push by GitHub Actions
 
 ### 💻 Frontend (`frontend/`)
 
@@ -116,7 +123,7 @@ To generate a random JWT key:
 dotnet run --project backend/API --launch-profile http
 ```
 
-The API listens on `http://localhost:5184` (Swagger UI at `http://localhost:5184/swagger`).
+The API listens on `http://localhost:5184` (Swagger UI at `http://localhost:5184/swagger`; to try protected endpoints, log in with `POST /api/users/login` and paste the returned token in **Authorize**).
 
 ### 6. Run the frontend
 
@@ -151,8 +158,8 @@ The seed data includes three demo users, all with the password **`Demo1234`**:
 ## 🗺️ Roadmap
 
 - Move business logic from controllers to application services
-- Global exception handling with `ProblemDetails`
-- Integration tests and a GitHub Actions CI pipeline
+- Integration tests
+- Roles (admin-only user management) and pagination
 
 ---
 
