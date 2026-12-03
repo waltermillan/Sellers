@@ -23,6 +23,7 @@ Sales management application: sellers, buyers, products and sales, with sales pr
   - **Dates**: fixed dates moving back one day when creating or updating records (local midnight was converted to UTC).
   - **Quality**: GitHub Actions CI that builds and tests the backend (40 tests) and the frontend (34 tests) on every push; frontend tests use a mocked HTTP backend; Swagger supports JWT through the Authorize button; prices are shown with two decimals.
   - **Roles and validation**: users have a role (Admin or User) and only administrators can manage users, both in the API and in the UI; seller birth dates are validated (no future dates, age between 18 and 100) with a reusable `AgeRange` attribute.
+  - **Pagination and integration tests**: optional paging for sellers (`page`, `pageSize`, total in `X-Total-Count`) with Previous/Next in the UI; 8 API integration tests covering authentication, roles, validation, missing records and pagination.
 
 - **21/10/2026**: Sales Processing and History: bulk processing of pending sales into `T_SALE_PROCESSED`, automatic deletion of original sales after processing, and historical records in `T_SALE_HISTORIC`.
 
@@ -49,7 +50,7 @@ Practice full-stack development with .NET (C#), SQL and Angular (TypeScript), ap
 - **Security**: JWT Bearer authentication, PBKDF2 password hashing, secrets in `user-secrets`
 - **Logging**: Serilog (rolling daily files in `logs/`)
 - **Validation and errors**: DTOs with data annotations; global exception handler with `ProblemDetails`
-- **Tests**: xUnit + Moq, run on every push by GitHub Actions
+- **Tests**: unit tests (xUnit + Moq) and API integration tests (`WebApplicationFactory` with an in-memory database), run on every push by GitHub Actions
 
 ### 💻 Frontend (`frontend/`)
 
@@ -160,7 +161,6 @@ The seed data includes three demo users, all with the password **`Demo1234`**:
 ## 🗺️ Roadmap
 
 - Move business logic from controllers to application services
-- Integration tests
 - Pagination for the remaining lists (sellers are already paginated)
 
 ---
