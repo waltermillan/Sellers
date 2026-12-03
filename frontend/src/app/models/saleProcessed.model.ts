@@ -6,4 +6,7 @@ export interface SaleProcessed {
     amount: number | null;
     quantity: number | null;
     date:string;
+    sellerName?: string;
+    buyerName?: string;
+    productName?: string;
 }
