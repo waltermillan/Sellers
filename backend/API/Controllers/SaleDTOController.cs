@@ -24,22 +24,12 @@ public class SaleDTOController : ControllerBase
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> GetSaleDTO(int id)
     {
-        var message = string.Empty;
-        try
-        {
-            var saleDTO = await _saleDTOService.GetSaleAsync(id);
+        var saleDTO = await _saleDTOService.GetSaleAsync(id);
 
-            if (saleDTO is null)
-                return NotFound();
+        if (saleDTO is null)
+            return NotFound();
 
-            return Ok(saleDTO);
-        }
-        catch (Exception ex)
-        {
-            message = "There was an issue retrieving the sale. Please try again later.";
-            _loggingService.LogError(message, ex);
-            return StatusCode(500, new { Message = message });
-        }
+        return Ok(saleDTO);
     }
 
     [HttpGet("dto")]
@@ -48,23 +38,13 @@ public class SaleDTOController : ControllerBase
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> GetAllSales()
     {
-        var message = string.Empty;
-        try
-        {
-            var sales = await _saleDTOService.GetAllSalesAsync();
+        var sales = await _saleDTOService.GetAllSalesAsync();
 
-            if (sales is null || !sales.Any())
-            {
-                return NoContent();
-            }
-
-            return Ok(sales);
-        }
-        catch (Exception ex)
+        if (sales is null || !sales.Any())
         {
-            message = "There was an issue retrieving the sales. Please try again later.";
-            _loggingService.LogError(message, ex);
-            return StatusCode(500, new { Message = message });
+            return NoContent();
         }
+
+        return Ok(sales);
     }
 }

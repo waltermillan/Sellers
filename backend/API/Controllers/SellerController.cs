@@ -23,17 +23,8 @@ public class SellerController : ControllerBase
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<IEnumerable<SellerResponse>>> GetAll()
     {
-        try
-        {
-            var sellers = await _sellerRepository.GetAllAsync();
-            return Ok(sellers.Select(ToResponse));
-        }
-        catch (Exception ex)
-        {
-            const string message = "There was an issue retrieving the sellers. Please try again later.";
-            _loggingService.LogError(message, ex);
-            return StatusCode(500, new { Message = message });
-        }
+        var sellers = await _sellerRepository.GetAllAsync();
+        return Ok(sellers.Select(ToResponse));
     }
 
     [HttpGet("{id}")]
@@ -42,17 +33,8 @@ public class SellerController : ControllerBase
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<SellerResponse>> GetById(int id)
     {
-        try
-        {
-            var seller = await _sellerRepository.GetByIdAsync(id);
-            return seller is null ? NotFound() : Ok(ToResponse(seller));
-        }
-        catch (Exception ex)
-        {
-            const string message = "There was an issue retrieving the seller. Please try again later.";
-            _loggingService.LogError(message, ex);
-            return StatusCode(500, new { Message = message });
-        }
+        var seller = await _sellerRepository.GetByIdAsync(id);
+        return seller is null ? NotFound() : Ok(ToResponse(seller));
     }
 
     [HttpPost]
@@ -61,25 +43,16 @@ public class SellerController : ControllerBase
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<SellerResponse>> Create([FromBody] SellerRequest request)
     {
-        try
+        var seller = new Seller
         {
-            var seller = new Seller
-            {
-                Name = request.Name.Trim(),
-                Birthday = request.Birthday!.Value
-            };
+            Name = request.Name.Trim(),
+            Birthday = request.Birthday!.Value
+        };
 
-            await _sellerRepository.AddAsync(seller);
+        await _sellerRepository.AddAsync(seller);
 
-            _loggingService.LogInformation($"Seller created: {seller.Id} '{seller.Name}'.");
-            return CreatedAtAction(nameof(GetById), new { id = seller.Id }, ToResponse(seller));
-        }
-        catch (Exception ex)
-        {
-            const string message = "There was an issue creating the seller. Please try again later.";
-            _loggingService.LogError(message, ex);
-            return StatusCode(500, new { Message = message });
-        }
+        _loggingService.LogInformation($"Seller created: {seller.Id} '{seller.Name}'.");
+        return CreatedAtAction(nameof(GetById), new { id = seller.Id }, ToResponse(seller));
     }
 
     [HttpPut("{id}")]
@@ -89,26 +62,17 @@ public class SellerController : ControllerBase
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult> Update(int id, [FromBody] SellerRequest request)
     {
-        try
-        {
-            var seller = await _sellerRepository.GetByIdAsync(id);
-            if (seller is null)
-                return NotFound();
+        var seller = await _sellerRepository.GetByIdAsync(id);
+        if (seller is null)
+            return NotFound();
 
-            seller.Name = request.Name.Trim();
-            seller.Birthday = request.Birthday!.Value;
+        seller.Name = request.Name.Trim();
+        seller.Birthday = request.Birthday!.Value;
 
-            await _sellerRepository.UpdateAsync(seller);
+        await _sellerRepository.UpdateAsync(seller);
 
-            _loggingService.LogInformation($"Seller updated: {seller.Id} '{seller.Name}'.");
-            return NoContent();
-        }
-        catch (Exception ex)
-        {
-            const string message = "There was an issue updating the seller. Please try again later.";
-            _loggingService.LogError(message, ex);
-            return StatusCode(500, new { Message = message });
-        }
+        _loggingService.LogInformation($"Seller updated: {seller.Id} '{seller.Name}'.");
+        return NoContent();
     }
 
     [HttpDelete("{id}")]
@@ -116,18 +80,9 @@ public class SellerController : ControllerBase
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult> Delete(int id)
     {
-        try
-        {
-            await _sellerRepository.DeleteAsync(id);
-            _loggingService.LogInformation($"Seller deleted: {id}.");
-            return NoContent();
-        }
-        catch (Exception ex)
-        {
-            const string message = "There was an issue deleting the seller. Please try again later.";
-            _loggingService.LogError(message, ex);
-            return StatusCode(500, new { Message = message });
-        }
+        await _sellerRepository.DeleteAsync(id);
+        _loggingService.LogInformation($"Seller deleted: {id}.");
+        return NoContent();
     }
 
     private static SellerResponse ToResponse(Seller seller) => new()

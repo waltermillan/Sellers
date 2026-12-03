@@ -53,7 +53,7 @@ export class DeleteSellersComponent implements OnInit {
         this.getAllSellers();
       },
       error: (error) => {
-        console.error("Error loandin sellers.");
+        this.messageService.showErrorMessage(error.status === 409 ? 'This seller cannot be deleted because it has sales.' : 'There was an error deleting the seller. Please try again.');
       }
     });
   }

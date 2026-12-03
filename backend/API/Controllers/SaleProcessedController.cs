@@ -40,37 +40,28 @@ public class SaleProcessedController : ControllerBase
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<IEnumerable<SaleProcessedDTO>>> GetAll()
     {
-        try
+        var salesProcessed = await _saleProcessedRepository.GetAllAsync();
+
+        // Load each lookup table once and join in memory (avoids one query per row)
+        var sellers = (await _sellerRepository.GetAllAsync()).ToDictionary(s => s.Id, s => s.Name);
+        var buyers = (await _buyerRepository.GetAllAsync()).ToDictionary(b => b.Id, b => b.Name);
+        var products = (await _productRepository.GetAllAsync()).ToDictionary(p => p.Id, p => p.Name);
+
+        var result = salesProcessed.Select(s => new SaleProcessedDTO
         {
-            var salesProcessed = await _saleProcessedRepository.GetAllAsync();
+            Id = s.Id,
+            IdSeller = s.IdSeller,
+            SellerName = sellers.GetValueOrDefault(s.IdSeller),
+            IdBuyer = s.IdBuyer,
+            BuyerName = buyers.GetValueOrDefault(s.IdBuyer),
+            IdProduct = s.IdProduct,
+            ProductName = products.GetValueOrDefault(s.IdProduct),
+            Quantity = s.Quantity,
+            Amount = s.Amount,
+            Date = s.Date
+        });
 
-            // Load each lookup table once and join in memory (avoids one query per row)
-            var sellers = (await _sellerRepository.GetAllAsync()).ToDictionary(s => s.Id, s => s.Name);
-            var buyers = (await _buyerRepository.GetAllAsync()).ToDictionary(b => b.Id, b => b.Name);
-            var products = (await _productRepository.GetAllAsync()).ToDictionary(p => p.Id, p => p.Name);
-
-            var result = salesProcessed.Select(s => new SaleProcessedDTO
-            {
-                Id = s.Id,
-                IdSeller = s.IdSeller,
-                SellerName = sellers.GetValueOrDefault(s.IdSeller),
-                IdBuyer = s.IdBuyer,
-                BuyerName = buyers.GetValueOrDefault(s.IdBuyer),
-                IdProduct = s.IdProduct,
-                ProductName = products.GetValueOrDefault(s.IdProduct),
-                Quantity = s.Quantity,
-                Amount = s.Amount,
-                Date = s.Date
-            });
-
-            return Ok(result);
-        }
-        catch (Exception ex)
-        {
-            const string message = "There was an issue retrieving the processed sales. Please try again later.";
-            _loggingService.LogError(message, ex);
-            return StatusCode(500, new { Message = message });
-        }
+        return Ok(result);
     }
 
     [HttpGet("{id}")]
@@ -79,17 +70,8 @@ public class SaleProcessedController : ControllerBase
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<SaleProcessed>> GetById(int id)
     {
-        try
-        {
-            var saleProcessed = await _saleProcessedRepository.GetByIdAsync(id);
-            return saleProcessed is null ? NotFound() : Ok(saleProcessed);
-        }
-        catch (Exception ex)
-        {
-            const string message = "There was an issue retrieving the processed sale. Please try again later.";
-            _loggingService.LogError(message, ex);
-            return StatusCode(500, new { Message = message });
-        }
+        var saleProcessed = await _saleProcessedRepository.GetByIdAsync(id);
+        return saleProcessed is null ? NotFound() : Ok(saleProcessed);
     }
 
     // Processes all pending sales in a single database transaction: copies them to processed sales,
@@ -99,18 +81,9 @@ public class SaleProcessedController : ControllerBase
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult> ProcessAll()
     {
-        try
-        {
-            var count = await _salesProcessingService.ProcessAllAsync();
+        var count = await _salesProcessingService.ProcessAllAsync();
 
-            _loggingService.LogInformation($"Sales processed: {count} records.");
-            return StatusCode(StatusCodes.Status201Created, new { Message = "Sales processed successfully.", Count = count });
-        }
-        catch (Exception ex)
-        {
-            const string message = "There was an issue processing the sales. No changes were saved.";
-            _loggingService.LogError(message, ex);
-            return StatusCode(500, new { Message = message });
-        }
+        _loggingService.LogInformation($"Sales processed: {count} records.");
+        return StatusCode(StatusCodes.Status201Created, new { Message = "Sales processed successfully.", Count = count });
     }
 }

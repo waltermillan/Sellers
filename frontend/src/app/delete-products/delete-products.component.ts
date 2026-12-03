@@ -42,7 +42,7 @@ export class DeleteProductsComponent implements OnInit {
         this.getAll();
       },
       error: (error) => {
-        console.error('Error deleting product.')
+        this.messageService.showMessage = true; this.messageService.message = error.status === 409 ? 'This product cannot be deleted because it has sales.' : 'There was an error deleting the product. Please try again.';
       }
     });
   }

@@ -50,7 +50,7 @@ export class DeleteBuyersComponent {
       error: (error) => {
         console.log('Error deleting buyer.');
         this.messageService.showMessage = true;
-        this.messageService.message = 'Error deleting buyer.';
+        this.messageService.message = error.status === 409 ? 'This buyer cannot be deleted because it has purchases.' : 'There was an error deleting the buyer. Please try again.';
       }
     });
   }

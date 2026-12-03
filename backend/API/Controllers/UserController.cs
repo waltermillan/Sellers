@@ -29,26 +29,17 @@ public class UserController : ControllerBase
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> Auth([FromBody] LoginRequest request)
     {
-        try
-        {
-            var user = await _userRepository.GetByUsrAsync(request.UserName);
+        var user = await _userRepository.GetByUsrAsync(request.UserName);
 
-            if (user is null || !PasswordHasher.VerifyPassword(request.Password, user.PasswordHash))
-            {
-                _loggingService.LogInformation($"Failed login attempt for user '{request.UserName}'.");
-                return Unauthorized(new { Code = 1, Message = "Invalid username or password" });
-            }
-
-            _loggingService.LogInformation($"User '{request.UserName}' authenticated successfully.");
-            var (token, expiresAt) = _tokenService.CreateToken(user);
-            return Ok(new { Code = 0, Message = "User authenticated successfully", Token = token, ExpiresAt = expiresAt });
-        }
-        catch (Exception ex)
+        if (user is null || !PasswordHasher.VerifyPassword(request.Password, user.PasswordHash))
         {
-            var message = "There was an issue authenticating the user. Please try again later.";
-            _loggingService.LogError(message, ex);
-            return StatusCode(500, new { Message = message });
+            _loggingService.LogInformation($"Failed login attempt for user '{request.UserName}'.");
+            return Unauthorized(new { Code = 1, Message = "Invalid username or password" });
         }
+
+        _loggingService.LogInformation($"User '{request.UserName}' authenticated successfully.");
+        var (token, expiresAt) = _tokenService.CreateToken(user);
+        return Ok(new { Code = 0, Message = "User authenticated successfully", Token = token, ExpiresAt = expiresAt });
     }
 
     [HttpGet]
@@ -56,17 +47,8 @@ public class UserController : ControllerBase
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<IEnumerable<UserResponse>>> GetAll()
     {
-        try
-        {
-            var users = await _userRepository.GetAllAsync();
-            return Ok(users.Select(ToResponse));
-        }
-        catch (Exception ex)
-        {
-            var message = "There was an issue retrieving the users. Please try again later.";
-            _loggingService.LogError(message, ex);
-            return StatusCode(500, new { Message = message });
-        }
+        var users = await _userRepository.GetAllAsync();
+        return Ok(users.Select(ToResponse));
     }
 
     [HttpGet("{id}")]
@@ -75,20 +57,11 @@ public class UserController : ControllerBase
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<UserResponse>> GetById(int id)
     {
-        try
-        {
-            var user = await _userRepository.GetByIdAsync(id);
-            if (user is null)
-                return NotFound();
+        var user = await _userRepository.GetByIdAsync(id);
+        if (user is null)
+            return NotFound();
 
-            return Ok(ToResponse(user));
-        }
-        catch (Exception ex)
-        {
-            var message = "There was an issue retrieving the user. Please try again later.";
-            _loggingService.LogError(message, ex);
-            return StatusCode(500, new { Message = message });
-        }
+        return Ok(ToResponse(user));
     }
 
     [HttpPost]
@@ -98,31 +71,22 @@ public class UserController : ControllerBase
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<UserResponse>> Create([FromBody] CreateUserRequest request)
     {
-        try
+        if (await _userRepository.GetByUsrAsync(request.UserName) is not null)
+            return Conflict(new { Message = $"User '{request.UserName}' already exists." });
+
+        var now = DateTime.UtcNow;
+        var user = new User
         {
-            if (await _userRepository.GetByUsrAsync(request.UserName) is not null)
-                return Conflict(new { Message = $"User '{request.UserName}' already exists." });
+            UserName = request.UserName,
+            PasswordHash = PasswordHasher.HashPassword(request.Password),
+            CreatedAt = now,
+            UpdatedAt = now
+        };
 
-            var now = DateTime.UtcNow;
-            var user = new User
-            {
-                UserName = request.UserName,
-                PasswordHash = PasswordHasher.HashPassword(request.Password),
-                CreatedAt = now,
-                UpdatedAt = now
-            };
+        await _userRepository.AddAsync(user);
 
-            await _userRepository.AddAsync(user);
-
-            _loggingService.LogInformation($"User created: {user.Id} '{user.UserName}'.");
-            return CreatedAtAction(nameof(GetById), new { id = user.Id }, ToResponse(user));
-        }
-        catch (Exception ex)
-        {
-            var message = "There was an issue creating the user. Please try again later.";
-            _loggingService.LogError(message, ex);
-            return StatusCode(500, new { Message = message });
-        }
+        _loggingService.LogInformation($"User created: {user.Id} '{user.UserName}'.");
+        return CreatedAtAction(nameof(GetById), new { id = user.Id }, ToResponse(user));
     }
 
     [HttpPut("{id}")]
@@ -132,28 +96,19 @@ public class UserController : ControllerBase
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult> Update(int id, [FromBody] UpdateUserRequest request)
     {
-        try
-        {
-            var user = await _userRepository.GetByIdAsync(id);
-            if (user is null)
-                return NotFound();
+        var user = await _userRepository.GetByIdAsync(id);
+        if (user is null)
+            return NotFound();
 
-            user.UserName = request.UserName;
-            if (!string.IsNullOrEmpty(request.Password))
-                user.PasswordHash = PasswordHasher.HashPassword(request.Password);
-            user.UpdatedAt = DateTime.UtcNow;
+        user.UserName = request.UserName;
+        if (!string.IsNullOrEmpty(request.Password))
+            user.PasswordHash = PasswordHasher.HashPassword(request.Password);
+        user.UpdatedAt = DateTime.UtcNow;
 
-            await _userRepository.UpdateAsync(user);
+        await _userRepository.UpdateAsync(user);
 
-            _loggingService.LogInformation($"User updated: {user.Id} '{user.UserName}'.");
-            return NoContent();
-        }
-        catch (Exception ex)
-        {
-            var message = "There was an issue updating the user. Please try again later.";
-            _loggingService.LogError(message, ex);
-            return StatusCode(500, new { Message = message });
-        }
+        _loggingService.LogInformation($"User updated: {user.Id} '{user.UserName}'.");
+        return NoContent();
     }
 
     [HttpDelete("{id}")]
@@ -161,19 +116,10 @@ public class UserController : ControllerBase
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult> Delete(int id)
     {
-        try
-        {
-            await _userRepository.DeleteAsync(id);
+        await _userRepository.DeleteAsync(id);
 
-            _loggingService.LogInformation($"User deleted: {id}.");
-            return NoContent();
-        }
-        catch (Exception ex)
-        {
-            var message = "There was an issue deleting the user. Please try again later.";
-            _loggingService.LogError(message, ex);
-            return StatusCode(500, new { Message = message });
-        }
+        _loggingService.LogInformation($"User deleted: {id}.");
+        return NoContent();
     }
 
     private static UserResponse ToResponse(User user) => new()
