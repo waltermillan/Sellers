@@ -161,7 +161,7 @@ The seed data includes three demo users, all with the password **`Demo1234`**:
 
 - Move business logic from controllers to application services
 - Integration tests
-- Pagination
+- Pagination for the remaining lists (sellers are already paginated)
 
 ---
 
