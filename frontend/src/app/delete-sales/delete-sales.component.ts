@@ -34,7 +34,7 @@ export class DeleteSalesComponent implements OnInit {
         if (error.status === 0) {
           this.messageService.showErrorMessage('Could not connect to the server. Check your Internet connection or try again later.');
         } else {
-          this.messageService.showErrorMessage('There was an error listing sellers. Please try again.');
+          this.messageService.showErrorMessage('There was an error loading the sales. Please try again.');
         }
       }
     })
@@ -53,7 +53,7 @@ export class DeleteSalesComponent implements OnInit {
         if (error.status === 0) {
           this.messageService.showErrorMessage('Could not connect to the server. Check your Internet connection or try again later.');
         } else {
-          this.messageService.showErrorMessage('There was an error listing sellers. Please try again.');
+          this.messageService.showErrorMessage('There was an error deleting the sale. Please try again.');
         }
       }
     });

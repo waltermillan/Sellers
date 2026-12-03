@@ -34,12 +34,12 @@ export class AddSellersComponent implements OnInit {
   addSeller(): void{
     this.sellerService.addSeller(this.newSeller).subscribe({
       next: (data) => {
-        this.messageService.showSuccessMessage('Seller successfully added!')
+        this.messageService.showSuccessMessage('Seller successfully added.')
       },
       error: (error) => {
         console.error('Error adding seller:', error);
         if (error.status === 0) {
-          this.messageService.showErrorMessage('Could not connect to the server. Please check your Internet connection or try again later!');
+          this.messageService.showErrorMessage('Could not connect to the server. Please check your Internet connection or try again later.');
         } else {
           this.messageService.showErrorMessage(error.status === 400 && error.error?.errors ? (Object.values(error.error.errors)[0] as string[])[0] : 'There was an error adding the seller. Please try again.');
         }

@@ -38,7 +38,7 @@ export class AddProductsComponent implements OnInit {
     this.productService.add(this.newProduct).subscribe({
       next: (data) =>{
         this.messageService.showMessage = true;
-        this.messageService.message = 'Product addedd successful';
+        this.messageService.message = 'Product successfully added.';
       },
       error: (error) => {
         console.error("error adding product.");

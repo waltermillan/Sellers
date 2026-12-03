@@ -102,14 +102,14 @@ export class UpdateProductsComponent implements OnInit {
   }
 
   showSuccessMessage(action: string): void {
-    this.message = `¡${action} exitoso!`;
+    this.message = action;
     this.showMessage = true;
     
     setTimeout(() => this.closeMessage(), 3000);
   }
 
   showErrorMessage(action: string): void {
-    this.message = `¡${action}!`;
+    this.message = action;
     this.showMessage = true;
     
     setTimeout(() => this.closeMessage(), 3000);

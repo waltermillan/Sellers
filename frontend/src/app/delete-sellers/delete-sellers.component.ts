@@ -49,7 +49,7 @@ export class DeleteSellersComponent implements OnInit {
   deleteSellers(id:number){
     this.sellerService.deleteSeller(id).subscribe({
       next: (data) => {
-        this.messageService.showSuccessMessage('seller successfully removed')
+        this.messageService.showSuccessMessage('Seller successfully removed.')
         this.getAllSellers();
       },
       error: (error) => {

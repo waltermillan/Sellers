@@ -82,7 +82,7 @@ export class UpdateSellersComponent {
     this.sellerService.updateSeller(this.updSeller, this.updSeller.id).subscribe({
       next: (data) => {
         
-        this.showSuccessMessage('Seller successfully upgraded.');
+        this.showSuccessMessage('Seller successfully updated.');
       },
       error: (error) => {
         console.error('Error updating seller.', error);

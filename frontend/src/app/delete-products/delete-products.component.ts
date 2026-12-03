@@ -38,7 +38,7 @@ export class DeleteProductsComponent implements OnInit {
       next:(data) => {
         console.log('Product deleted successfully.');
         this.messageService.showMessage = true;
-        this.messageService.message = 'product deleted successfully.';
+        this.messageService.message = 'Product successfully deleted.';
         this.getAll();
       },
       error: (error) => {

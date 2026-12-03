@@ -30,9 +30,9 @@ export class AddBuyersComponent implements OnInit {
   addBuyer(){
     this.buyerService.add(this.newBuyer).subscribe({
       next: (data) => {
-        console.log('Buyer addedd Successfully');
+        console.log('Buyer successfully added.');
         this.messageService.showMessage = true;
-        this.messageService.message = 'Buyer addedd Successfully';
+        this.messageService.message = 'Buyer successfully added.';
       },
       error: (error) => {
         console.error('error adding buyer. ', error);

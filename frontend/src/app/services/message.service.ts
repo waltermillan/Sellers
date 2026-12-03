@@ -11,14 +11,14 @@ export class MessageService {
   constructor() { }
 
   showSuccessMessage(action: string): void {
-    this.message = `¡${action}!`;
+    this.message = action;
     this.showMessage = true;
 
     setTimeout(() => this.closeMessage(), 3000);
   }
 
   showErrorMessage(action: string): void {
-    this.message = `¡${action}!`;
+    this.message = action;
     this.showMessage = true;
 
     setTimeout(() => this.closeMessage(), 3000);

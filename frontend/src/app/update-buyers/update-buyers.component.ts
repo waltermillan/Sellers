@@ -43,9 +43,9 @@ export class UpdateBuyersComponent {
       error: (error) => {
         console.error('Error al cargar compradores', error);
         if (error.status === 0) {
-          this.showErrorMessage('Could not connect to the server. Check your Internet connection or try again later. successful!');
+          this.showErrorMessage('Could not connect to the server. Check your Internet connection or try again later.');
         } else {
-          this.showErrorMessage('There was an error adding the buyer. Please try again.');
+          this.showErrorMessage('There was an error loading the buyers. Please try again.');
         }
       }
     });
@@ -84,14 +84,14 @@ export class UpdateBuyersComponent {
   }
 
   showSuccessMessage(action: string): void {
-    this.message = `¡${action} successfull!`;
+    this.message = action;
     this.showMessage = true;
     
     setTimeout(() => this.closeMessage(), 3000);
   }
 
   showErrorMessage(action: string): void {
-    this.message = `¡${action} exitoso!`;
+    this.message = action;
     this.showMessage = true;
     
     setTimeout(() => this.closeMessage(), 3000);
