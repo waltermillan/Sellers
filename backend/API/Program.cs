@@ -85,3 +85,6 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+// Makes Program visible to the integration tests (WebApplicationFactory<Program>)
+public partial class Program { }
