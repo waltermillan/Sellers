@@ -1,4 +1,4 @@
-﻿using Core.Entities;
+using Core.Entities;
 using Core.Interfases;
 using Core.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -12,7 +12,7 @@ namespace Tests.UnitTests
     {
         private readonly ProductController _controller;
         private readonly Mock<IProductRepository> _mockRepo;
-        private readonly ILoggingService _loggingService;
+        private readonly ILoggingService _loggingService = new Mock<ILoggingService>().Object;
 
         public ProductControllerTests()
         {

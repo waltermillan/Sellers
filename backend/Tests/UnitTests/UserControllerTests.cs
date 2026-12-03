@@ -12,7 +12,7 @@ namespace Tests.UnitTests
     {
         private readonly UserController _controller;
         private readonly Mock<IUserRepository> _mockRepo;
-        private readonly ILoggingService _loggingService;
+        private readonly ILoggingService _loggingService = new Mock<ILoggingService>().Object;
 
         public UserControllerTests()
         {
@@ -181,7 +181,7 @@ namespace Tests.UnitTests
         }
 
         [Fact]
-        public async void GetUserById_ThrowsException_WhenUserDoesNotExist()
+        public async Task GetUserById_ThrowsException_WhenUserDoesNotExist()
         {
             //Arrange
             var jsonFilePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"..\..\..\Data\Users\GetUserById_ThrowsException_WhenUserDoesNotExist.json");

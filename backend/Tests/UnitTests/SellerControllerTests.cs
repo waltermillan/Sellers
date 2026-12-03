@@ -1,4 +1,4 @@
-﻿using Core.Entities;
+using Core.Entities;
 using Core.Interfases;
 using Core.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -12,7 +12,7 @@ namespace Tests.UnitTests
     {
         private readonly SellerController _controller;
         private readonly Mock<ISellerRepository> _mockRepo;
-        private readonly ILoggingService _loggingService;
+        private readonly ILoggingService _loggingService = new Mock<ILoggingService>().Object;
 
         public SellerControllerTests()
         {
@@ -179,7 +179,7 @@ namespace Tests.UnitTests
         }
 
         [Fact]
-        public async void GetSellerById_ThrowsException_WhenSellerDoesNotExist()
+        public async Task GetSellerById_ThrowsException_WhenSellerDoesNotExist()
         {
             //Arrange
             var jsonFilePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"..\..\..\Data\Sellers\GetSellerById_ThrowsException_WhenSellerDoesNotExist.json");

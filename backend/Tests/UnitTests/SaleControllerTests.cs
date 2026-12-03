@@ -12,7 +12,7 @@ namespace Tests.UnitTests
     {
         private readonly SaleController _controller;
         private readonly Mock<ISaleRepository> _mockRepo;
-        private readonly ILoggingService _loggingService;
+        private readonly ILoggingService _loggingService = new Mock<ILoggingService>().Object;
 
         public SaleControllerTests()
         {
@@ -182,7 +182,7 @@ namespace Tests.UnitTests
         }
 
         [Fact]
-        public async void GetSaleById_ThrowsException_WhenSaleDoesNotExist()
+        public async Task GetSaleById_ThrowsException_WhenSaleDoesNotExist()
         {
             //Arrange
             var jsonFilePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"..\..\..\Data\Sales\GetSaleById_ThrowsException_WhenSaleDoesNotExist.json");

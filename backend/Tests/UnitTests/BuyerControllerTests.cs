@@ -12,7 +12,7 @@ namespace Tests.UnitTests
     {
         private readonly BuyerController _controller;
         private readonly Mock<IBuyerRepository> _mockRepo;
-        private readonly ILoggingService _loggingService;
+        private readonly ILoggingService _loggingService = new Mock<ILoggingService>().Object;
 
         public BuyerControllerTests()
         {
@@ -178,7 +178,7 @@ namespace Tests.UnitTests
         }
 
         [Fact]
-        public async void GetBuyerById_ThrowsException_WhenBuyerDoesNotExist()
+        public async Task GetBuyerById_ThrowsException_WhenBuyerDoesNotExist()
         {
             //Arrange
             var jsonFilePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"..\..\..\Data\Buyers\GetBuyerById_ThrowsException_WhenBuyerDoesNotExist.json");
