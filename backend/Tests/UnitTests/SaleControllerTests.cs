@@ -17,7 +17,7 @@ namespace Tests.UnitTests
         public SaleControllerTests()
         {
             _mockRepo = new Mock<ISaleRepository>();
-            _controller = new SaleController(_mockRepo.Object, new Mock<ISaleProcessedRepository>().Object, _loggingService);
+            _controller = new SaleController(_mockRepo.Object, new Mock<ISaleProcessedRepository>().Object, _loggingService, new Mock<IProductRepository>().Object);
         }
 
         [Fact]

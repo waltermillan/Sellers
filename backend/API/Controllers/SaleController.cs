@@ -13,12 +13,14 @@ public class SaleController : ControllerBase
     private readonly ISaleRepository _saleRepository;
     private readonly ISaleProcessedRepository _saleProcessedRepository;
     private readonly ILoggingService _loggingService;
+    private readonly IProductRepository _productRepository;
 
-    public SaleController(ISaleRepository saleRepository, ISaleProcessedRepository saleProcessedRepository, ILoggingService loggingService)
+    public SaleController(ISaleRepository saleRepository, ISaleProcessedRepository saleProcessedRepository, ILoggingService loggingService, IProductRepository productRepository)
     {
         _saleRepository = saleRepository;
         _saleProcessedRepository = saleProcessedRepository;
         _loggingService = loggingService;
+        _productRepository = productRepository;
     }
 
     [HttpGet]
@@ -76,6 +78,10 @@ public class SaleController : ControllerBase
         {
             if (sale is null)
                 return BadRequest("Sale object is null");
+
+            var pricingError = await ApplyPricingAsync(sale);
+            if (pricingError is not null)
+                return BadRequest(new { Message = pricingError });
 
             await _saleRepository.AddAsync(sale);
 
@@ -150,6 +156,10 @@ public class SaleController : ControllerBase
             if (sale is null || id != sale.Id)
                 return BadRequest();
 
+            var pricingError = await ApplyPricingAsync(sale);
+            if (pricingError is not null)
+                return BadRequest(new { Message = pricingError });
+
             await _saleRepository.UpdateAsync(sale);
 
             _loggingService.LogInformation($"Sale actualización efectuada: {JsonConvert.SerializeObject(sale)}");
@@ -216,5 +226,19 @@ public class SaleController : ControllerBase
                 Message = message,
             });
         }
+    }
+
+    // The amount is always calculated on the server (price x quantity); the client value is ignored
+    private async Task<string> ApplyPricingAsync(Sale sale)
+    {
+        if (sale.Quantity <= 0)
+            return "Quantity must be greater than zero.";
+
+        var product = await _productRepository.GetByIdAsync(sale.IdProduct);
+        if (product is null)
+            return "The selected product does not exist.";
+
+        sale.Amount = product.Price * sale.Quantity;
+        return null;
     }
 }
