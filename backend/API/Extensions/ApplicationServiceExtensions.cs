@@ -1,3 +1,4 @@
+using Infrastructure.Services;
 using Core.Interfases;
 using Core.Services;
 using Infrastructure.Logging;
@@ -25,6 +26,7 @@ public static class ApplicationServiceExtensions
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<ISaleProcessedRepository, SaleProcessedRepository>();
         services.AddScoped<ISaleHistoricRepository, SaleHistoricRepository>();
+        services.AddScoped<ISalesProcessingService, SalesProcessingService>();
 
         services.AddScoped<SaleDTOService>();
 

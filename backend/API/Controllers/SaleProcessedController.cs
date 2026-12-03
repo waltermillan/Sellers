@@ -15,6 +15,7 @@ public class SaleProcessedController : ControllerBase
     private readonly IBuyerRepository _buyerRepository;
     private readonly IProductRepository _productRepository;
     private readonly ILoggingService _loggingService;
+    private readonly ISalesProcessingService _salesProcessingService;
 
     public SaleProcessedController(
         ISaleProcessedRepository saleProcessedRepository,
@@ -22,7 +23,8 @@ public class SaleProcessedController : ControllerBase
         ISellerRepository sellerRepository,
         IBuyerRepository buyerRepository,
         IProductRepository productRepository,
-        ILoggingService loggingService)
+        ILoggingService loggingService,
+        ISalesProcessingService salesProcessingService)
     {
         _saleProcessedRepository = saleProcessedRepository;
         _saleRepository = saleRepository;
@@ -30,6 +32,7 @@ public class SaleProcessedController : ControllerBase
         _buyerRepository = buyerRepository;
         _productRepository = productRepository;
         _loggingService = loggingService;
+        _salesProcessingService = salesProcessingService;
     }
 
     [HttpGet]
@@ -89,7 +92,8 @@ public class SaleProcessedController : ControllerBase
         }
     }
 
-    // Copies every current sale into the processed sales table
+    // Processes all pending sales in a single database transaction: copies them to processed sales,
+    // registers the historic record and deletes the originals (all or nothing)
     [HttpPost("bulk")]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
@@ -97,27 +101,14 @@ public class SaleProcessedController : ControllerBase
     {
         try
         {
-            var sales = (await _saleRepository.GetAllAsync()).ToList();
+            var count = await _salesProcessingService.ProcessAllAsync();
 
-            foreach (var sale in sales)
-            {
-                await _saleProcessedRepository.AddAsync(new SaleProcessed
-                {
-                    IdBuyer = sale.IdBuyer,
-                    IdSeller = sale.IdSeller,
-                    IdProduct = sale.IdProduct,
-                    Date = sale.Date,
-                    Amount = sale.Amount,
-                    Quantity = sale.Quantity
-                });
-            }
-
-            _loggingService.LogInformation($"Sales processed: {sales.Count} records.");
-            return StatusCode(StatusCodes.Status201Created, new { Message = "Sales processed successfully.", Count = sales.Count });
+            _loggingService.LogInformation($"Sales processed: {count} records.");
+            return StatusCode(StatusCodes.Status201Created, new { Message = "Sales processed successfully.", Count = count });
         }
         catch (Exception ex)
         {
-            const string message = "There was an issue processing the sales. Please try again later.";
+            const string message = "There was an issue processing the sales. No changes were saved.";
             _loggingService.LogError(message, ex);
             return StatusCode(500, new { Message = message });
         }

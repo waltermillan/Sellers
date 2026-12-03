@@ -8,8 +8,6 @@ import { GLOBAL_CONFIG } from '../config/config.global';
 import { SaleService } from '../services/sale.service';
 import { SaleProcessedService } from '../services/saleProcessed.service';
 import { SaleHistoricService } from '../services/saleHistoric.service';
-import { SaleHistoric } from '../models/saleHistoric.model';
-import { switchMap } from 'rxjs/operators';
 
 @Component({
   selector: 'app-info-sales',
@@ -67,19 +65,7 @@ export class InfoSalesComponent implements OnInit {
    }
    
   processSales(): void {
-    this.saleProcessedService.addBulk().pipe(
-      switchMap(() => {
-        const saleHistoric: SaleHistoric = {
-          id: 0,
-          numberOfSales: this.salesDTO.length,
-          status: 'SUCCESS',
-          processedDate: new Date().toISOString()
-        };
-
-        return this.saleHistoricService.add(saleHistoric);
-      }),
-      switchMap(() => this.saleService.deleteBulk())
-    ).subscribe({
+    this.saleProcessedService.addBulk().subscribe({
       next: () => {
         this.messageService.showMessage = true;
         this.messageService.message =
