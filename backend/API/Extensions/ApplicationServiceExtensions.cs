@@ -12,7 +12,8 @@ public static class ApplicationServiceExtensions
             options.AddPolicy("CorsPolicy", builder =>
                 builder.WithOrigins("http://localhost:4200", "http://localhost:9876")  // Allows only this origins in development
                     .WithMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
-                    .AllowAnyHeader());
+                    .AllowAnyHeader()
+                    .WithExposedHeaders("X-Total-Count"));
 
         });
 

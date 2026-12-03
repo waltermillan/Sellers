@@ -14,6 +14,14 @@ import { GLOBAL_CONFIG } from '../config/config.global';
 export class InfoSellersComponent implements OnInit {
 
   public sellers: Seller[] = [];
+  public page = 1;
+  public readonly pageSize = 10;
+  public totalCount = 0;
+  public allSellers: Seller[] = [];
+
+  get totalPages(): number {
+    return Math.max(1, Math.ceil(this.totalCount / this.pageSize));
+  }
 
   constructor(
     private sellerService: SellerService,
@@ -32,9 +40,10 @@ export class InfoSellersComponent implements OnInit {
   }
 
   getAllSellers() {
-    this.sellerService.getAllSellers().subscribe({
-      next: (data: Seller[]) => {
-        this.sellers = data;
+    this.sellerService.getSellersPage(this.page, this.pageSize).subscribe({
+      next: (result) => {
+        this.sellers = result.items;
+        this.totalCount = result.totalCount;
       },
       error: (error) => {
         console.error('Error al cargar vendedores');
@@ -51,14 +60,33 @@ export class InfoSellersComponent implements OnInit {
     });
   }
 
+  // Loads the whole list into the off-screen export table, then runs the export
+  private exportAll(exportFn: () => void): void {
+    this.sellerService.getAllSellers().subscribe({
+      next: (data: Seller[]) => {
+        this.allSellers = data;
+        setTimeout(exportFn); // wait until Angular renders the export table
+      },
+      error: () => this.messageService.showErrorMessage('There was an error exporting the sellers. Please try again.')
+    });
+  }
+
+  goToPage(page: number): void {
+    if (page < 1 || page > this.totalPages) {
+      return;
+    }
+    this.page = page;
+    this.getAllSellers();
+  }
+
   exportToExcel(){
     const fileName = GLOBAL_CONFIG.infoFileName + this.commonService.getCompleteFormattedDate() + '.xls';
-    this.exportService.exportTableToExcel('tblSellers', fileName);
+    this.exportAll(() => this.exportService.exportTableToExcel('tblSellersExport', fileName));
   }
 
   exportToPDF(): void {
     const fileName = GLOBAL_CONFIG.infoFileName + this.commonService.getCompleteFormattedDate() + '.pdf';
-    this.exportService.exportTableToPDF('tblSellers', fileName);
+    this.exportAll(() => this.exportService.exportTableToPDF('tblSellersExport', fileName));
   }
 
   closeMessage(): void {

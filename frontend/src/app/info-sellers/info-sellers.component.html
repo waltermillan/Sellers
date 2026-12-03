@@ -1,4 +1,4 @@
-<div style="max-height: 500px; overflow-y: auto">
+<div style="min-height: 460px; max-height: 500px; overflow-y: auto">
   <table
     id="tblSellers"
     class="table table-bordered"
@@ -17,6 +17,26 @@
       </tr>
     </tbody>
   </table>
+</div>
+
+<!-- Full list used only for exporting; kept off-screen because the PDF export skips hidden tables -->
+<table id="tblSellersExport" style="position: absolute; left: -10000px" *ngIf="allSellers.length > 0">
+  <tr>
+    <th>ID</th>
+    <th>Name</th>
+    <th>Birthday</th>
+  </tr>
+  <tr *ngFor="let v of allSellers">
+    <td>{{ v.id }}</td>
+    <td>{{ v.name }}</td>
+    <td>{{ v.birthday | date : "dd/MM/yyyy" }}</td>
+  </tr>
+</table>
+
+<div class="d-flex justify-content-center align-items-center gap-2 my-2" *ngIf="totalCount > pageSize">
+  <button type="button" class="btn btn-outline-primary btn-sm" (click)="goToPage(page - 1)" [disabled]="page === 1">Previous</button>
+  <span>Page {{ page }} of {{ totalPages }} ({{ totalCount }} sellers)</span>
+  <button type="button" class="btn btn-outline-primary btn-sm" (click)="goToPage(page + 1)" [disabled]="page === totalPages">Next</button>
 </div>
 
 <div>
