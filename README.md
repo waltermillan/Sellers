@@ -1,66 +1,57 @@
 # 🧑‍💼 Sellers Project
 
-Visualization of sellers. Classic CRUD system.
+Sales management application: sellers, buyers, products and sales, with sales processing and history. Built with **.NET 9 (C#)**, **Oracle Database** and **Angular**.
 
 ---
 
 ## 📅 Changelog
 
-- **21/10/2026**: Sales Processing and History: Added bulk processing of pending sales into T_SALE_PROCESSED, automatic deletion of original sales after successful processing, and historical records in T_SALE_HISTORIC. Added backend entities, repositories, API integration, frontend views for processed sales and history, and updated Oracle database scripts.
-  
-- **20/10/2026**: Sales Management: Added Quantity and Amount fields to sales, with automatic amount calculation based on the selected product's price and quantity. Updated the sales listing and sorting by date, adjusted unit tests, and modified the Oracle database scripts to support the updated sale structure.
-  
-- **14/10/2026**: Database: migrated the database scripts from MariaDB to Oracle in the `migration/oracle` branch. Added DDL scripts for table creation, sequences, and triggers; DML scripts for initial data; DQL validation queries; and an updated Entity-Relationship Diagram (ERD) based on the Oracle schema.
+- **03/12/2026**: Security and stability review:
+  - **Authentication**: JWT authentication. Login returns a signed token, every API endpoint requires it (`[Authorize]`), and the frontend sends it automatically through an HTTP interceptor. Expired sessions redirect to the login page.
+  - **Passwords**: replaced unsalted SHA-256 with salted **PBKDF2** (100,000 iterations, constant-time comparison). Passwords are hashed server-side and the hash is never returned by the API.
+  - **Secrets**: connection string and JWT signing key moved to `dotnet user-secrets`; secrets removed from the whole git history.
+  - **API**: login credentials sent in the request body instead of the query string; internal exception details are no longer returned to clients.
+  - **Sales processing**: added the missing `SaleProcessed` and `SaleHistoric` controllers; processed sales now show seller, buyer and product names (loaded once per table, no N+1).
+  - **Database**: `T_SALE_PROCESSED` created with identity and primary key; `AMOUNT` stored as `NUMBER(12,2)`; demo users with PBKDF2 hashes; identity counters reset after seed data.
+  - **Fixes**: Angular date format (`yyyy` instead of week-based `YYYY`), frontend build (missing stylesheets, bundle budget), unused AutoMapper package removed (known vulnerabilities), logging cleanup.
+
+- **21/10/2026**: Sales Processing and History: bulk processing of pending sales into `T_SALE_PROCESSED`, automatic deletion of original sales after processing, and historical records in `T_SALE_HISTORIC`.
+
+- **20/10/2026**: Sales Management: added Quantity and Amount fields to sales, with automatic amount calculation based on the product's price and quantity.
+
+- **14/10/2026**: Database migrated from MariaDB to Oracle. The previous MariaDB version is kept in the [`v1-mariadb`](https://github.com/waltermillan/Sellers/tree/v1-mariadb) tag.
 
 ---
 
 ## 🎯 Objective
 
-Practice development with .NET (C#), SQL, and Angular (TypeScript). This branch focuses on migrating the database from MariaDB to Oracle.
-
-Technologies:
-
-- **.NET (C#)**
-- **Oracle Database**
-- **Angular (TypeScript)**
-- **Design Patterns**
-- **Onion Architecture**
+Practice full-stack development with .NET (C#), SQL and Angular (TypeScript), applying a layered architecture and security best practices.
 
 ---
 
 ## 🚀 Features
 
-### 🔧 Backend
+### 🔧 Backend (`backend/`)
 
-- Based on **Onion Architecture**
-- Implements design patterns, including Data Transfer Object (DTO).
-- **Key Libraries**:
-  - **Encryption**: `System.Security.Cryptography` (AES-256)
-  - **Logging**: `Serilog`, `Serilog.Extensions.Logging`, `Serilog.Sinks.File`
-  - **ORM**: Entity Framework Core (Oracle provider, if configured)
+- **.NET 9** Web API with a layered architecture:
+  - `Core`: entities, DTOs, repository interfaces, services
+  - `Infrastructure`: Entity Framework Core (Oracle provider), repositories, logging
+  - `API`: controllers, JWT authentication, configuration
+- **Security**: JWT Bearer authentication, PBKDF2 password hashing, secrets in `user-secrets`
+- **Logging**: Serilog (rolling daily files in `logs/`)
+- **Tests**: xUnit + Moq
 
----
+### 💻 Frontend (`frontend/`)
 
-### 💻 Frontend
+- **Angular 18**
+- Login with JWT stored in `sessionStorage` and an HTTP interceptor that adds the `Authorization` header
+- Export to Excel and PDF
 
-- Built with **Angular 18.2.14**
-- Features:
-  - Reactive Forms
-  - AuthService and HTTP Interceptors
-  - Custom Pipes and Shared Modules
+### 🗄️ Database (`database/`)
 
----
-
-### 🗄️ Database
-
-- Uses **Oracle Database**
-- Includes:
-  - Entity-Relationship Diagram (ERD)
-  - DDL scripts for table creation
-  - Sequence creation scripts
-  - Trigger creation scripts
-  - DML scripts for initial data insertion
-  - DQL scripts for validation queries
+- **Oracle Database** (tested with Oracle 21c XE)
+- Entity-Relationship Diagram (ERD)
+- DDL (tables, triggers), DML (initial data) and DQL (validation queries) scripts
 
 ---
 
@@ -68,31 +59,100 @@ Technologies:
 
 ### ✅ Prerequisites
 
-- [.NET SDK 9.0.200](https://dotnet.microsoft.com/)
-- Oracle Database
-- [Node.js + npm](https://nodejs.org/) (for frontend)
-- [Postman 11.44.3](https://www.postman.com/downloads/)
+- [.NET SDK 9](https://dotnet.microsoft.com/)
+- [Oracle Database 21c XE](https://www.oracle.com/database/technologies/xe-downloads.html) (or any Oracle database with a pluggable database)
+- [Node.js + npm](https://nodejs.org/)
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/waltermillan/Sellers.git
+cd Sellers
+```
+
+### 2. Create the database user
+
+Connect as an administrator (`sqlplus / as sysdba`) and run:
+
+```sql
+ALTER SESSION SET CONTAINER = XEPDB1;
+CREATE USER SELLER_APP IDENTIFIED BY "your_password" QUOTA UNLIMITED ON USERS;
+GRANT CREATE SESSION, CREATE TABLE, CREATE SEQUENCE, CREATE TRIGGER, CREATE VIEW TO SELLER_APP;
+```
+
+### 3. Run the database scripts
+
+Connected as `SELLER_APP`, run the scripts in this order:
+
+1. `database/01_DDLs_CREATE_TABLES.sql`
+2. `database/03_DDLs_CREATE_TRIGGERS.sql`
+3. `database/04_DMLs_INSERT_INITIAL_DATA.sql`
+
+(`02_DDLs_CREATE_SEQUENCES.sql` contains no statements: IDs use identity columns. `05_DQLs_VALIDATION_QUERIES.sql` is optional.)
+
+> **Note:** the scripts are UTF-8. If you run them with SQL\*Plus, set `NLS_LANG` first so accented names are stored correctly:
+> - PowerShell: `$env:NLS_LANG = "SPANISH_SPAIN.AL32UTF8"`
+> - Bash: `export NLS_LANG=SPANISH_SPAIN.AL32UTF8`
+
+### 4. Configure the API secrets
+
+Secrets are **not** stored in the repository. From `backend/API`:
+
+```bash
+dotnet user-secrets set "ConnectionStrings:ConnectionDB" "User Id=SELLER_APP;Password=your_password;Data Source=localhost:1521/XEPDB1"
+dotnet user-secrets set "Jwt:Key" "<a random Base64 string of at least 32 bytes>"
+```
+
+To generate a random JWT key:
+
+- PowerShell: `$b = New-Object byte[] 64; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b)`
+- Bash: `openssl rand -base64 64 | tr -d '\n'`
+
+### 5. Run the API
+
+```bash
+dotnet run --project backend/API --launch-profile http
+```
+
+The API listens on `http://localhost:5184` (Swagger UI at `http://localhost:5184/swagger`).
+
+### 6. Run the frontend
+
+```bash
+cd frontend
+npm install
+npx ng serve
+```
+
+Open `http://localhost:4200`.
+
+### 7. Log in
+
+The seed data includes three demo users, all with the password **`Demo1234`**:
+
+| User |
+|---|
+| `juan.perez` |
+| `maria.lopez` |
+| `carlos.garcia` |
 
 ---
 
-### 🔧 Setup Steps
+## 🔐 Security notes
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/waltermillan/Sellers.git
-   ```
+- Every endpoint except `POST /api/users/login` requires a valid JWT (`Authorization: Bearer <token>`). Tokens expire after 60 minutes.
+- Passwords are stored as `PBKDF2$iterations$salt$hash` (SHA-256, 100,000 iterations, 16-byte random salt).
+- The API never returns password hashes or internal exception details.
 
-2. Switch to the Oracle migration branch:
-   ```bash
-   git checkout migration/oracle
-   ```
+---
 
-3. Execute the SQL scripts in this order:
-   - `01_DDLs_CREATE_TABLES.sql`
-   - `02_DDLs_CREATE_SEQUENCES.sql`
-   - `03_DDLs_CREATE_TRIGGERS.sql`
-   - `04_DMLs_INSERT_INITIAL_DATA.sql`
-   - `05_DQLs_VALIDATION_QUERIES.sql`
+## 🗺️ Roadmap
+
+- Move business logic from controllers to application services
+- Process sales in a single backend transaction (copy, history and deletion)
+- Calculate the sale amount in the backend instead of trusting the client
+- Global exception handling with `ProblemDetails`
+- Integration tests and a GitHub Actions CI pipeline
 
 ---
 
