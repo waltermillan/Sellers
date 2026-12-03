@@ -1,4 +1,4 @@
-﻿using Core.Entities;
+using Core.Entities;
 using Core.Interfases;
 using Core.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -17,7 +17,7 @@ namespace Tests.UnitTests
         public SaleControllerTests()
         {
             _mockRepo = new Mock<ISaleRepository>();
-            _controller = new SaleController(_mockRepo.Object, _loggingService);
+            _controller = new SaleController(_mockRepo.Object, new Mock<ISaleProcessedRepository>().Object, _loggingService);
         }
 
         [Fact]

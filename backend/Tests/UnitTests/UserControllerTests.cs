@@ -1,4 +1,4 @@
-﻿using Core.Entities;
+using Core.Entities;
 using Core.Interfases;
 using Core.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -17,7 +17,7 @@ namespace Tests.UnitTests
         public UserControllerTests()
         {
             _mockRepo = new Mock<IUserRepository>();
-            _controller = new UserController(_mockRepo.Object, _loggingService);
+            _controller = new UserController(_mockRepo.Object, _loggingService, null);
         }
 
         [Fact]
