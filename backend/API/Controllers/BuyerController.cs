@@ -1,9 +1,8 @@
-using Microsoft.AspNetCore.Authorization;
+using Core.DTOs;
 using Core.Entities;
 using Core.Interfases;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Newtonsoft.Json;
-using System;
 
 [Authorize]
 [ApiController]
@@ -21,19 +20,17 @@ public class BuyerController : ControllerBase
 
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<ActionResult<IEnumerable<Buyer>>> GetAll()
+    public async Task<ActionResult<IEnumerable<BuyerResponse>>> GetAll()
     {
-        var message = string.Empty;
         try
         {
             var buyers = await _buyerRepository.GetAllAsync();
-            return Ok(buyers);
+            return Ok(buyers.Select(ToResponse));
         }
         catch (Exception ex)
         {
-            message = "There was an issue retrieving the buyers. Please try again later.";
+            const string message = "There was an issue retrieving the buyers. Please try again later.";
             _loggingService.LogError(message, ex);
             return StatusCode(500, new { Message = message });
         }
@@ -41,23 +38,18 @@ public class BuyerController : ControllerBase
 
     [HttpGet("{id}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<ActionResult<Buyer>> GetById(int id)
+    public async Task<ActionResult<BuyerResponse>> GetById(int id)
     {
-        var message = string.Empty;
         try
         {
             var buyer = await _buyerRepository.GetByIdAsync(id);
-
-            if (buyer is null)
-                return NotFound();
-
-            return Ok(buyer);
+            return buyer is null ? NotFound() : Ok(ToResponse(buyer));
         }
         catch (Exception ex)
         {
-            message = "There was an issue retrieving the buyer. Please try again later.";
+            const string message = "There was an issue retrieving the buyer. Please try again later.";
             _loggingService.LogError(message, ex);
             return StatusCode(500, new { Message = message });
         }
@@ -67,21 +59,25 @@ public class BuyerController : ControllerBase
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<ActionResult> Create(Buyer buyer)
+    public async Task<ActionResult<BuyerResponse>> Create([FromBody] CreateBuyerRequest request)
     {
-        var message = string.Empty;
         try
         {
-            if (!ModelState.IsValid)
-                return BadRequest(ModelState);
+            var buyer = new Buyer
+            {
+                Name = request.Name,
+                SocialSecurityNumber = string.IsNullOrWhiteSpace(request.SocialSecurityNumber) ? null : request.SocialSecurityNumber.Trim()
+            };
 
             await _buyerRepository.AddAsync(buyer);
-            _loggingService.LogInformation($"Buyer created: {JsonConvert.SerializeObject(buyer)}");
-            return CreatedAtAction(nameof(GetById), new { id = buyer.Id }, buyer);
+
+            // The social security number is never written to the logs
+            _loggingService.LogInformation($"Buyer created: {buyer.Id} '{buyer.Name}'.");
+            return CreatedAtAction(nameof(GetById), new { id = buyer.Id }, ToResponse(buyer));
         }
         catch (Exception ex)
         {
-            message = "There was an issue creating the buyer. Please try again later.";
+            const string message = "There was an issue creating the buyer. Please try again later.";
             _loggingService.LogError(message, ex);
             return StatusCode(500, new { Message = message });
         }
@@ -90,22 +86,28 @@ public class BuyerController : ControllerBase
     [HttpPut("{id}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<ActionResult> Update(int id, [FromBody] Buyer buyer)
+    public async Task<ActionResult> Update(int id, [FromBody] UpdateBuyerRequest request)
     {
-        var message = string.Empty;
         try
         {
-            if (buyer is null || id != buyer.Id)
-                return BadRequest("Buyer data is invalid.");
+            var buyer = await _buyerRepository.GetByIdAsync(id);
+            if (buyer is null)
+                return NotFound();
+
+            buyer.Name = request.Name;
+            if (!string.IsNullOrWhiteSpace(request.SocialSecurityNumber))
+                buyer.SocialSecurityNumber = request.SocialSecurityNumber.Trim();
 
             await _buyerRepository.UpdateAsync(buyer);
-            _loggingService.LogInformation($"Buyer updated: {JsonConvert.SerializeObject(buyer)}");
+
+            _loggingService.LogInformation($"Buyer updated: {buyer.Id} '{buyer.Name}'.");
             return NoContent();
         }
         catch (Exception ex)
         {
-            message = "There was an issue updating the buyer. Please try again later.";
+            const string message = "There was an issue updating the buyer. Please try again later.";
             _loggingService.LogError(message, ex);
             return StatusCode(500, new { Message = message });
         }
@@ -113,22 +115,38 @@ public class BuyerController : ControllerBase
 
     [HttpDelete("{id}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult> Delete(int id)
     {
-        var message = string.Empty;
         try
         {
             await _buyerRepository.DeleteAsync(id);
-            _loggingService.LogInformation($"Buyer deleted: {id}");
+            _loggingService.LogInformation($"Buyer deleted: {id}.");
             return NoContent();
         }
         catch (Exception ex)
         {
-            message = "There was an issue deleting the buyer. Please try again later.";
+            const string message = "There was an issue deleting the buyer. Please try again later.";
             _loggingService.LogError(message, ex);
             return StatusCode(500, new { Message = message });
         }
+    }
+
+    private static BuyerResponse ToResponse(Buyer buyer) => new()
+    {
+        Id = buyer.Id,
+        Name = buyer.Name,
+        SocialSecurityNumber = Mask(buyer.SocialSecurityNumber)
+    };
+
+    // Keeps only the last 4 characters visible: "123456789" -> "*****6789"
+    private static string Mask(string value)
+    {
+        if (string.IsNullOrEmpty(value))
+            return value;
+
+        return value.Length <= 4
+            ? new string('*', value.Length)
+            : new string('*', value.Length - 4) + value[^4..];
     }
 }

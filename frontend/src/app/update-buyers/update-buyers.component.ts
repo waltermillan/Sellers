@@ -20,7 +20,7 @@ export class UpdateBuyersComponent {
   updBuyer: Buyer = {
     id: 0,
     name: '',
-    socialSecurityNumber: 0
+    socialSecurityNumber: ''
   };
 
   constructor(private buyerService: BuyerService,
@@ -29,7 +29,7 @@ export class UpdateBuyersComponent {
   ngOnInit(): void {
     this.buyerForm = this.fb.group({
       name: ['', [Validators.required, Validators.maxLength(50)]],
-      socialSecurityNumber: ['', [Validators.required]]
+      socialSecurityNumber: ['']
     });
 
     this.getAllBuyers();
@@ -59,7 +59,7 @@ export class UpdateBuyersComponent {
       if (selectedBuyer) {
         this.updBuyer.id = selectedBuyer.id;
         this.updBuyer.name = selectedBuyer.name;
-        this.updBuyer.socialSecurityNumber = selectedBuyer.socialSecurityNumber;
+        this.updBuyer.socialSecurityNumber = ''; // masked value from the API, never prefill
       } 
     }
   } 

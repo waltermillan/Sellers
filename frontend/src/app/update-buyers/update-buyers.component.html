@@ -35,11 +35,12 @@
         </td>
         <td>
           <input
-            type="number"
+            type="text"
             [(ngModel)]="updBuyer.socialSecurityNumber"
-            name="birthday"
+            name="socialSecurityNumber"
             class="form-control fixed-width"
-            required
+            maxlength="20"
+            placeholder="Leave blank to keep current"
           />
         </td>
       </tr>

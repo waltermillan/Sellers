@@ -31,10 +31,11 @@
         <td>Social Security Number:</td>
         <td>
           <input
-            type="number"
+            type="text"
             [(ngModel)]="newBuyer.socialSecurityNumber"
             class="form-control"
             name="socialSecurityNumber"
+            maxlength="20"
             required
             class="fixed-width"
           />

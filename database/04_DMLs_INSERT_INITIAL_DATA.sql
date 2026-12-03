@@ -66,19 +66,19 @@ INSERT INTO T_SELLER (ID, NAME, BIRTHDAY) VALUES (56, 'Selena Montana', TIMESTAM
 -- ============================================================
 
 INSERT INTO T_BUYER (ID, NAME, SOCIAL_SECURITY_NUMBER)
-VALUES (1, 'Juan Pérez', 123456789);
+VALUES (1, 'Juan Pérez', '123456789');
 
 INSERT INTO T_BUYER (ID, NAME, SOCIAL_SECURITY_NUMBER)
-VALUES (2, 'María López', 234567891);
+VALUES (2, 'María López', '234567891');
 
 INSERT INTO T_BUYER (ID, NAME, SOCIAL_SECURITY_NUMBER)
-VALUES (3, 'Carlos García', 345678912);
+VALUES (3, 'Carlos García', '345678912');
 
 INSERT INTO T_BUYER (ID, NAME, SOCIAL_SECURITY_NUMBER)
-VALUES (4, 'Ana Martínez', 456789123);
+VALUES (4, 'Ana Martínez', '456789123');
 
 INSERT INTO T_BUYER (ID, NAME, SOCIAL_SECURITY_NUMBER)
-VALUES (5, 'Pedro Fernández', 567891234);
+VALUES (5, 'Pedro Fernández', '567891234');
 
 -- ============================================================
 -- T_PRODUCT

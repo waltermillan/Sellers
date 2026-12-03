@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -18,6 +18,6 @@ namespace Core.Entities
         [Column("NAME")]
         public string Name { get; set; }
         [Column("SOCIAL_SECURITY_NUMBER")]
-        public int SocialSecurityNumber { get; set; }
+        public string SocialSecurityNumber { get; set; }
     }
 }

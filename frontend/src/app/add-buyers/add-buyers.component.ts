@@ -13,7 +13,7 @@ export class AddBuyersComponent implements OnInit {
   newBuyer:Buyer = {
     id: 0,
     name: '',
-    socialSecurityNumber: 0
+    socialSecurityNumber: ''
   };
 
   constructor(private buyerService: BuyerService,
