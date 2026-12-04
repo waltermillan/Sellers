@@ -31,6 +31,7 @@ public static class ApplicationServiceExtensions
         services.AddScoped<ISaleService, SaleService>();
         services.AddScoped<ISellerService, SellerService>();
         services.AddScoped<IProductService, ProductService>();
+        services.AddScoped<IBuyerService, BuyerService>();
 
         services.AddScoped<SaleDTOService>();
 

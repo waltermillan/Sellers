@@ -1,107 +1,62 @@
 using Core.DTOs;
-using Core.Entities;
 using Core.Interfases;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
+// Thin controller: translates HTTP requests into calls to the buyer service.
+// Missing records (404) and broken business rules (400) are handled by the global exception handler.
 [Authorize]
 [ApiController]
 [Route("api/buyers")]
 public class BuyerController : ControllerBase
 {
-    private readonly IBuyerRepository _buyerRepository;
-    private readonly ILoggingService _loggingService;
+    private readonly IBuyerService _buyerService;
 
-    public BuyerController(IBuyerRepository buyerRepository, ILoggingService loggingService)
+    public BuyerController(IBuyerService buyerService)
     {
-        _buyerRepository = buyerRepository;
-        _loggingService = loggingService;
+        _buyerService = buyerService;
     }
 
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<IEnumerable<BuyerResponse>>> GetAll()
     {
-        var buyers = await _buyerRepository.GetAllAsync();
-        return Ok(buyers.Select(ToResponse));
+        return Ok(await _buyerService.GetAllAsync());
     }
 
     [HttpGet("{id}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<BuyerResponse>> GetById(int id)
     {
-        var buyer = await _buyerRepository.GetByIdAsync(id);
-        return buyer is null ? NotFound() : Ok(ToResponse(buyer));
+        return Ok(await _buyerService.GetByIdAsync(id));
     }
 
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<BuyerResponse>> Create([FromBody] CreateBuyerRequest request)
     {
-        var buyer = new Buyer
-        {
-            Name = request.Name,
-            SocialSecurityNumber = string.IsNullOrWhiteSpace(request.SocialSecurityNumber) ? null : request.SocialSecurityNumber.Trim()
-        };
-
-        await _buyerRepository.AddAsync(buyer);
-
-        // The social security number is never written to the logs
-        _loggingService.LogInformation($"Buyer created: {buyer.Id} '{buyer.Name}'.");
-        return CreatedAtAction(nameof(GetById), new { id = buyer.Id }, ToResponse(buyer));
+        var buyer = await _buyerService.CreateAsync(request);
+        return CreatedAtAction(nameof(GetById), new { id = buyer.Id }, buyer);
     }
 
     [HttpPut("{id}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<ActionResult> Update(int id, [FromBody] UpdateBuyerRequest request)
+    public async Task<IActionResult> Update(int id, [FromBody] UpdateBuyerRequest request)
     {
-        var buyer = await _buyerRepository.GetByIdAsync(id);
-        if (buyer is null)
-            return NotFound();
-
-        buyer.Name = request.Name;
-        if (!string.IsNullOrWhiteSpace(request.SocialSecurityNumber))
-            buyer.SocialSecurityNumber = request.SocialSecurityNumber.Trim();
-
-        await _buyerRepository.UpdateAsync(buyer);
-
-        _loggingService.LogInformation($"Buyer updated: {buyer.Id} '{buyer.Name}'.");
+        await _buyerService.UpdateAsync(id, request);
         return NoContent();
     }
 
     [HttpDelete("{id}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<ActionResult> Delete(int id)
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Delete(int id)
     {
-        await _buyerRepository.DeleteAsync(id);
-        _loggingService.LogInformation($"Buyer deleted: {id}.");
+        await _buyerService.DeleteAsync(id);
         return NoContent();
-    }
-
-    private static BuyerResponse ToResponse(Buyer buyer) => new()
-    {
-        Id = buyer.Id,
-        Name = buyer.Name,
-        SocialSecurityNumber = Mask(buyer.SocialSecurityNumber)
-    };
-
-    // Keeps only the last 4 characters visible: "123456789" -> "*****6789"
-    private static string Mask(string value)
-    {
-        if (string.IsNullOrEmpty(value))
-            return value;
-
-        return value.Length <= 4
-            ? new string('*', value.Length)
-            : new string('*', value.Length - 4) + value[^4..];
     }
 }
