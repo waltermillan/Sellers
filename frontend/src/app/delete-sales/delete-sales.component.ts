@@ -46,7 +46,7 @@ export class DeleteSalesComponent implements OnInit {
         console.log('Sala delete sucessfully.');
         this.getAllDTOSales();
         this.messageService.showMessage = true;
-        this.messageService.message = 'Sale delete sucessfully.';
+        this.messageService.message = 'Sale successfully deleted.';
       },
       error: (error) => {
         console.error("Error deleting sales");

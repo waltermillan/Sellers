@@ -1,65 +1,98 @@
-﻿using Core.Entities;
+using Core.DTOs;
+using Core.Entities;
+using Core.Exceptions;
 using Core.Interfases;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Core.Services;
 
-public class SaleService
+// Application logic for sales. The controller only translates HTTP requests into these calls.
+public class SaleService : ISaleService
 {
     private readonly ISaleRepository _saleRepository;
+    private readonly IProductRepository _productRepository;
+    private readonly ILoggingService _loggingService;
 
-    public SaleService(ISaleRepository saleRepository)
+    public SaleService(ISaleRepository saleRepository, IProductRepository productRepository, ILoggingService loggingService)
     {
         _saleRepository = saleRepository;
+        _productRepository = productRepository;
+        _loggingService = loggingService;
     }
 
-    public async Task<Sale> GetSaleById(int id)
+    public async Task<IEnumerable<SaleResponse>> GetAllAsync()
     {
-        var sale = await _saleRepository.GetByIdAsync(id);
-
-        if (sale is null)
-            throw new KeyNotFoundException("Sale not found");
-
-        return sale;
+        var sales = await _saleRepository.GetAllAsync();
+        return sales.Select(ToResponse);
     }
 
-    public async Task<IEnumerable<Sale>> GetAllSales()
+    public async Task<SaleResponse> GetByIdAsync(int id)
     {
-        return await _saleRepository.GetAllAsync();
+        return ToResponse(await GetExistingAsync(id));
     }
 
-    public void AddSale(Sale sale)
+    public async Task<SaleResponse> CreateAsync(SaleRequest request)
     {
-        _saleRepository.AddAsync(sale);
+        var sale = new Sale();
+        Apply(request, sale);
+        await ApplyPricingAsync(sale);
+
+        await _saleRepository.AddAsync(sale);
+
+        _loggingService.LogInformation($"Sale created: {sale.Id} (product {sale.IdProduct}, quantity {sale.Quantity}, amount {sale.Amount}).");
+        return ToResponse(sale);
     }
 
-    public void AddSales(IEnumerable<Sale> sales)
+    public async Task UpdateAsync(int id, SaleRequest request)
     {
-        foreach (var sale in sales)
-            _saleRepository.AddAsync(sale);
+        var sale = await GetExistingAsync(id);
+        Apply(request, sale);
+        await ApplyPricingAsync(sale);
+
+        await _saleRepository.UpdateAsync(sale);
+
+        _loggingService.LogInformation($"Sale updated: {sale.Id} (product {sale.IdProduct}, quantity {sale.Quantity}, amount {sale.Amount}).");
     }
 
-    public void UpdateSale(Sale sale)
+    public async Task DeleteAsync(int id)
     {
-        var exists = _saleRepository.GetByIdAsync(sale.Id).Result;
+        await GetExistingAsync(id);
+        await _saleRepository.DeleteAsync(id);
 
-        if (exists is null)
-            throw new KeyNotFoundException("Sale to update not found");
-
-        _saleRepository.UpdateAsync(sale);
+        _loggingService.LogInformation($"Sale deleted: {id}.");
     }
 
-    public void DeleteSale(Sale sale)
+    private async Task<Sale> GetExistingAsync(int id)
     {
-        var exits = _saleRepository.GetByIdAsync(sale.Id).Result;
-
-        if (exits is null)
-            throw new KeyNotFoundException("Sale not found");
-
-        _saleRepository.DeleteAsync(sale.Id);
+        return await _saleRepository.GetByIdAsync(id)
+            ?? throw new NotFoundException($"Sale {id} not found.");
     }
+
+    private static void Apply(SaleRequest request, Sale sale)
+    {
+        sale.IdBuyer = request.IdBuyer!.Value;
+        sale.IdSeller = request.IdSeller!.Value;
+        sale.IdProduct = request.IdProduct!.Value;
+        sale.Date = request.Date!.Value;
+        sale.Quantity = request.Quantity!.Value;
+    }
+
+    // The amount is always calculated here (price x quantity); clients cannot set it
+    private async Task ApplyPricingAsync(Sale sale)
+    {
+        var product = await _productRepository.GetByIdAsync(sale.IdProduct)
+            ?? throw new BusinessRuleException("The selected product does not exist.");
+
+        sale.Amount = product.Price * sale.Quantity;
+    }
+
+    private static SaleResponse ToResponse(Sale sale) => new()
+    {
+        Id = sale.Id,
+        IdBuyer = sale.IdBuyer,
+        IdSeller = sale.IdSeller,
+        IdProduct = sale.IdProduct,
+        Date = sale.Date,
+        Amount = sale.Amount,
+        Quantity = sale.Quantity
+    };
 }
