@@ -44,6 +44,12 @@ Practice full-stack development with .NET (C#), SQL and Angular (TypeScript), ap
 
 ---
 
+## 🏗️ Architecture
+
+![Sellers architecture](docs/architecture.svg)
+
+---
+
 ## 🚀 Features
 
 ### 🔧 Backend (`backend/`)
