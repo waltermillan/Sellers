@@ -54,6 +54,12 @@ export class InfoUsersComponent implements OnInit {
       },
       error: (error) => {
         console.error('Error adding new user', error);
+        this.messageService.showMessage = true;
+        this.messageService.message = error.status === 409
+          ? error.error?.title
+          : error.status === 400
+            ? 'Enter a user name and a password of at least 8 characters.'
+            : 'The user could not be added.';
       }
     });
   }

@@ -1,24 +1,23 @@
-using Microsoft.AspNetCore.Authorization;
 using API.Security;
 using Core.DTOs;
 using Core.Entities;
-using Core.Helpers;
 using Core.Interfases;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
+// Thin controller: translates HTTP requests into calls to the user service.
+// Missing records (404) and duplicated user names (409) are handled by the global exception handler.
 [Authorize]
 [ApiController]
 [Route("api/users")]
 public class UserController : ControllerBase
 {
-    private readonly IUserRepository _userRepository;
-    private readonly ILoggingService _loggingService;
+    private readonly IUserService _userService;
     private readonly JwtTokenService _tokenService;
 
-    public UserController(IUserRepository userRepository, ILoggingService loggingService, JwtTokenService tokenService)
+    public UserController(IUserService userService, JwtTokenService tokenService)
     {
-        _userRepository = userRepository;
-        _loggingService = loggingService;
+        _userService = userService;
         _tokenService = tokenService;
     }
 
@@ -26,42 +25,29 @@ public class UserController : ControllerBase
     [HttpPost("login")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> Auth([FromBody] LoginRequest request)
     {
-        var user = await _userRepository.GetByUsrAsync(request.UserName);
-
-        if (user is null || !PasswordHasher.VerifyPassword(request.Password, user.PasswordHash))
-        {
-            _loggingService.LogInformation($"Failed login attempt for user '{request.UserName}'.");
+        var user = await _userService.AuthenticateAsync(request.UserName, request.Password);
+        if (user is null)
             return Unauthorized(new { Code = 1, Message = "Invalid username or password" });
-        }
 
-        _loggingService.LogInformation($"User '{request.UserName}' authenticated successfully.");
         var (token, expiresAt) = _tokenService.CreateToken(user);
         return Ok(new { Code = 0, Message = "User authenticated successfully", Token = token, ExpiresAt = expiresAt, Role = user.Role });
     }
 
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<IEnumerable<UserResponse>>> GetAll()
     {
-        var users = await _userRepository.GetAllAsync();
-        return Ok(users.Select(ToResponse));
+        return Ok(await _userService.GetAllAsync());
     }
 
     [HttpGet("{id}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<UserResponse>> GetById(int id)
     {
-        var user = await _userRepository.GetByIdAsync(id);
-        if (user is null)
-            return NotFound();
-
-        return Ok(ToResponse(user));
+        return Ok(await _userService.GetByIdAsync(id));
     }
 
     [Authorize(Roles = UserRoles.Admin)]
@@ -69,25 +55,10 @@ public class UserController : ControllerBase
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
-    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<UserResponse>> Create([FromBody] CreateUserRequest request)
     {
-        if (await _userRepository.GetByUsrAsync(request.UserName) is not null)
-            return Conflict(new { Message = $"User '{request.UserName}' already exists." });
-
-        var now = DateTime.UtcNow;
-        var user = new User
-        {
-            UserName = request.UserName,
-            PasswordHash = PasswordHasher.HashPassword(request.Password),
-            CreatedAt = now,
-            UpdatedAt = now
-        };
-
-        await _userRepository.AddAsync(user);
-
-        _loggingService.LogInformation($"User created: {user.Id} '{user.UserName}'.");
-        return CreatedAtAction(nameof(GetById), new { id = user.Id }, ToResponse(user));
+        var user = await _userService.CreateAsync(request);
+        return CreatedAtAction(nameof(GetById), new { id = user.Id }, user);
     }
 
     [Authorize(Roles = UserRoles.Admin)]
@@ -95,42 +66,19 @@ public class UserController : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult> Update(int id, [FromBody] UpdateUserRequest request)
     {
-        var user = await _userRepository.GetByIdAsync(id);
-        if (user is null)
-            return NotFound();
-
-        user.UserName = request.UserName;
-        if (!string.IsNullOrEmpty(request.Password))
-            user.PasswordHash = PasswordHasher.HashPassword(request.Password);
-        user.UpdatedAt = DateTime.UtcNow;
-
-        await _userRepository.UpdateAsync(user);
-
-        _loggingService.LogInformation($"User updated: {user.Id} '{user.UserName}'.");
+        await _userService.UpdateAsync(id, request);
         return NoContent();
     }
 
     [Authorize(Roles = UserRoles.Admin)]
     [HttpDelete("{id}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> Delete(int id)
     {
-        await _userRepository.DeleteAsync(id);
-
-        _loggingService.LogInformation($"User deleted: {id}.");
+        await _userService.DeleteAsync(id);
         return NoContent();
     }
-
-    private static UserResponse ToResponse(User user) => new()
-    {
-        Id = user.Id,
-        UserName = user.UserName,
-        CreatedAt = user.CreatedAt,
-        UpdatedAt = user.UpdatedAt,
-        Role = user.Role
-    };
 }

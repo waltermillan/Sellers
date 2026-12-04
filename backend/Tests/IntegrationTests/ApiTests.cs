@@ -135,6 +135,17 @@ namespace Tests.IntegrationTests
         }
 
         [Fact]
+        public async Task CreateUser_WithExistingUserName_Returns409()
+        {
+            var client = await CreateClientAsync("admin.test");
+
+            var response = await client.PostAsJsonAsync("/api/users", new { userName = "user.test", password = Password });
+            var body = await response.Content.ReadAsStringAsync();
+
+            Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+            Assert.Contains("User 'user.test' already exists.", body);
+        }
+        [Fact]
         public async Task CreateSeller_Underage_Returns400WithReason()
         {
             var client = await CreateClientAsync("user.test");

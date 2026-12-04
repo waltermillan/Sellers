@@ -22,6 +22,7 @@ public sealed class GlobalExceptionHandler : IExceptionHandler
         {
             NotFoundException => (StatusCodes.Status404NotFound, exception.Message),
             BusinessRuleException => (StatusCodes.Status400BadRequest, exception.Message),
+            ConflictException => (StatusCodes.Status409Conflict, exception.Message),
             // For example, deleting a record that other records still reference
             DbUpdateException => (StatusCodes.Status409Conflict, "The operation conflicts with related data."),
             _ => (StatusCodes.Status500InternalServerError, "An unexpected error occurred. Please try again later.")
