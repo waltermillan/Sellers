@@ -1,65 +1,82 @@
-﻿using Core.Entities;
+using Core.DTOs;
+using Core.Entities;
+using Core.Exceptions;
 using Core.Interfases;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Core.Services;
 
-public class ProductService
+// Application logic for products. The controller only translates HTTP requests into these calls.
+public class ProductService : IProductService
 {
     private readonly IProductRepository _productRepository;
+    private readonly ILoggingService _loggingService;
 
-    public ProductService(IProductRepository sellerRepository)
+    public ProductService(IProductRepository productRepository, ILoggingService loggingService)
     {
-        _productRepository = sellerRepository;
+        _productRepository = productRepository;
+        _loggingService = loggingService;
     }
 
-    public async Task<Product> GetProductById(int id)
+    public async Task<IEnumerable<ProductResponse>> GetAllAsync()
     {
-        var product = await _productRepository.GetByIdAsync(id);
-
-        if (product is null)
-            throw new KeyNotFoundException("Product not found");
-
-        return product;
+        var products = await _productRepository.GetAllAsync();
+        return products.Select(ToResponse);
     }
 
-    public async Task<IEnumerable<Product>> GetAllProducts()
+    public async Task<ProductResponse> GetByIdAsync(int id)
     {
-        return await _productRepository.GetAllAsync();
+        return ToResponse(await GetExistingAsync(id));
     }
 
-    public void AddProduct(Product product)
+    public async Task<ProductResponse> CreateAsync(ProductRequest request)
     {
-        _productRepository.AddAsync(product);
+        var product = new Product();
+        Apply(request, product);
+
+        await _productRepository.AddAsync(product);
+
+        _loggingService.LogInformation($"Product created: {product.Id} '{product.Name}'.");
+        return ToResponse(product);
     }
 
-    public void AddProducts(IEnumerable<Product> products)
+    public async Task UpdateAsync(int id, ProductRequest request)
     {
-        foreach (var product in products)
-            _productRepository.AddAsync(product);
+        var product = await GetExistingAsync(id);
+        Apply(request, product);
+
+        await _productRepository.UpdateAsync(product);
+
+        _loggingService.LogInformation($"Product updated: {product.Id} '{product.Name}'.");
     }
 
-    public void UpdateProduct(Product product)
+    public async Task DeleteAsync(int id)
     {
-        var exists = _productRepository.GetByIdAsync(product.Id).Result;
+        await GetExistingAsync(id);
+        await _productRepository.DeleteAsync(id);
 
-        if (exists is null)
-            throw new KeyNotFoundException("Product to update not found");
-
-        _productRepository.UpdateAsync(product);
+        _loggingService.LogInformation($"Product deleted: {id}.");
     }
 
-    public void DeleteProduct(Product product)
+    private async Task<Product> GetExistingAsync(int id)
     {
-        var exists = _productRepository.GetByIdAsync(product.Id).Result;
-
-        if (exists is null)
-            throw new KeyNotFoundException("Product not found");
-
-        _productRepository.DeleteAsync(product.Id);
+        return await _productRepository.GetByIdAsync(id)
+            ?? throw new NotFoundException($"Product {id} not found.");
     }
+
+    private static void Apply(ProductRequest request, Product product)
+    {
+        product.Name = request.Name.Trim();
+        product.PackagingDate = request.PackagingDate!.Value;
+        product.Stock = request.Stock!.Value;
+        product.Price = request.Price!.Value;
+    }
+
+    private static ProductResponse ToResponse(Product product) => new()
+    {
+        Id = product.Id,
+        Name = product.Name,
+        PackagingDate = product.PackagingDate,
+        Stock = product.Stock,
+        Price = product.Price
+    };
 }

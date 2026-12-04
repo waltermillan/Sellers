@@ -1,100 +1,62 @@
 using Core.DTOs;
-using Core.Entities;
 using Core.Interfases;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
+// Thin controller: translates HTTP requests into calls to the product service.
+// Missing records (404) and broken business rules (400) are handled by the global exception handler.
 [Authorize]
 [ApiController]
 [Route("api/products")]
 public class ProductController : ControllerBase
 {
-    private readonly IProductRepository _productRepository;
-    private readonly ILoggingService _loggingService;
+    private readonly IProductService _productService;
 
-    public ProductController(IProductRepository productRepository, ILoggingService loggingService)
+    public ProductController(IProductService productService)
     {
-        _productRepository = productRepository;
-        _loggingService = loggingService;
+        _productService = productService;
     }
 
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<IEnumerable<ProductResponse>>> GetAll()
     {
-        var products = await _productRepository.GetAllAsync();
-        return Ok(products.Select(ToResponse));
+        return Ok(await _productService.GetAllAsync());
     }
 
     [HttpGet("{id}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<ProductResponse>> GetById(int id)
     {
-        var product = await _productRepository.GetByIdAsync(id);
-        return product is null ? NotFound() : Ok(ToResponse(product));
+        return Ok(await _productService.GetByIdAsync(id));
     }
 
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<ProductResponse>> Create([FromBody] ProductRequest request)
     {
-        var product = new Product
-        {
-            Name = request.Name.Trim(),
-            PackagingDate = request.PackagingDate!.Value,
-            Stock = request.Stock!.Value,
-            Price = request.Price!.Value
-        };
-
-        await _productRepository.AddAsync(product);
-
-        _loggingService.LogInformation($"Product created: {product.Id} '{product.Name}'.");
-        return CreatedAtAction(nameof(GetById), new { id = product.Id }, ToResponse(product));
+        var product = await _productService.CreateAsync(request);
+        return CreatedAtAction(nameof(GetById), new { id = product.Id }, product);
     }
 
     [HttpPut("{id}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<ActionResult> Update(int id, [FromBody] ProductRequest request)
+    public async Task<IActionResult> Update(int id, [FromBody] ProductRequest request)
     {
-        var product = await _productRepository.GetByIdAsync(id);
-        if (product is null)
-            return NotFound();
-
-        product.Name = request.Name.Trim();
-        product.PackagingDate = request.PackagingDate!.Value;
-        product.Stock = request.Stock!.Value;
-        product.Price = request.Price!.Value;
-
-        await _productRepository.UpdateAsync(product);
-
-        _loggingService.LogInformation($"Product updated: {product.Id} '{product.Name}'.");
+        await _productService.UpdateAsync(id, request);
         return NoContent();
     }
 
     [HttpDelete("{id}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<ActionResult> Delete(int id)
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Delete(int id)
     {
-        await _productRepository.DeleteAsync(id);
-        _loggingService.LogInformation($"Product deleted: {id}.");
+        await _productService.DeleteAsync(id);
         return NoContent();
     }
-
-    private static ProductResponse ToResponse(Product product) => new()
-    {
-        Id = product.Id,
-        Name = product.Name,
-        PackagingDate = product.PackagingDate,
-        Stock = product.Stock,
-        Price = product.Price
-    };
 }
