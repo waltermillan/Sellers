@@ -8,6 +8,11 @@ Sales management application: sellers, buyers, products and sales, with sales pr
 
 ## 📅 Changelog
 
+- **04/12/2026**: Application services layer:
+  - **Thin controllers**: every controller (sales, sellers, products, buyers and users) now delegates to an application service in `Core/Services` (`ISaleService`, `ISellerService`, `IProductService`, `IBuyerService`, `IUserService`). The services hold the business rules, mapping and logging; the controllers only translate HTTP requests and responses.
+  - **Errors**: services throw `NotFoundException` (404), `BusinessRuleException` (400) and `ConflictException` (409), which the global exception handler turns into `ProblemDetails`. Duplicate user names return 409 and the UI shows the reason.
+  - **Tests**: the old controller tests based on JSON fixtures were replaced by focused service unit tests with Moq. 64 backend tests (55 unit and 9 integration) and 34 frontend tests run on every push.
+
 - **03/12/2026**: Security and stability review:
   - **Authentication**: JWT authentication. Login returns a signed token, every API endpoint requires it (`[Authorize]`), and the frontend sends it automatically through an HTTP interceptor. Expired sessions redirect to the login page.
   - **Passwords**: replaced unsalted SHA-256 with salted **PBKDF2** (100,000 iterations, constant-time comparison). Passwords are hashed server-side and the hash is never returned by the API.
@@ -44,9 +49,9 @@ Practice full-stack development with .NET (C#), SQL and Angular (TypeScript), ap
 ### 🔧 Backend (`backend/`)
 
 - **.NET 9** Web API with a layered architecture:
-  - `Core`: entities, DTOs, repository interfaces, services
+  - `Core`: entities, DTOs, repository interfaces and application services with the business rules
   - `Infrastructure`: Entity Framework Core (Oracle provider), repositories, logging
-  - `API`: controllers, JWT authentication, configuration
+  - `API`: thin controllers, JWT authentication, global error handling, configuration
 - **Security**: JWT Bearer authentication, PBKDF2 password hashing, secrets in `user-secrets`
 - **Logging**: Serilog (rolling daily files in `logs/`)
 - **Validation and errors**: DTOs with data annotations; global exception handler with `ProblemDetails`
@@ -160,7 +165,6 @@ The seed data includes three demo users, all with the password **`Demo1234`**:
 
 ## 🗺️ Roadmap
 
-- Move business logic from controllers to application services
 - Pagination for the remaining lists (sellers are already paginated)
 
 ---
