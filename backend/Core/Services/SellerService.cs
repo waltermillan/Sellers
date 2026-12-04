@@ -1,64 +1,89 @@
-﻿using Core.Entities;
+using Core.DTOs;
+using Core.Entities;
+using Core.Exceptions;
 using Core.Interfases;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Core.Services;
 
-public class SellerService
+// Application logic for sellers. The controller only translates HTTP requests into these calls.
+public class SellerService : ISellerService
 {
-    private readonly ISellerRepository _sellerRepository;
+    public const int MaxPageSize = 100;
 
-    public SellerService(ISellerRepository sellerRepository)
+    private readonly ISellerRepository _sellerRepository;
+    private readonly ILoggingService _loggingService;
+
+    public SellerService(ISellerRepository sellerRepository, ILoggingService loggingService)
     {
         _sellerRepository = sellerRepository;
+        _loggingService = loggingService;
     }
 
-    public async Task<Seller> GetSellerById(int id)
+    public async Task<IEnumerable<SellerResponse>> GetAllAsync()
     {
-        var seller = await _sellerRepository.GetByIdAsync(id);
-
-        return (seller is null) ? throw new KeyNotFoundException("Seller not found") : seller;
+        var sellers = await _sellerRepository.GetAllAsync();
+        return sellers.Select(ToResponse);
     }
 
-    public async Task<IEnumerable<Seller>> GetAllSellers()
+    public async Task<(IEnumerable<SellerResponse> Items, int TotalCount)> GetPageAsync(int page, int pageSize)
     {
-        return await _sellerRepository.GetAllAsync();
+        if (page < 1 || pageSize < 1 || pageSize > MaxPageSize)
+            throw new BusinessRuleException($"page must be 1 or greater and pageSize between 1 and {MaxPageSize}.");
+
+        var (items, totalCount) = await _sellerRepository.GetPageAsync(page, pageSize);
+        return (items.Select(ToResponse), totalCount);
     }
 
-    public void AddSeller(Seller seller)
+    public async Task<SellerResponse> GetByIdAsync(int id)
     {
-        _sellerRepository.AddAsync(seller);
+        return ToResponse(await GetExistingAsync(id));
     }
 
-    public void AddSellers(IEnumerable<Seller> sellers)
+    public async Task<SellerResponse> CreateAsync(SellerRequest request)
     {
-        foreach (var seller in sellers)
-        {
-            _sellerRepository.AddAsync(seller);
-        }
+        var seller = new Seller();
+        Apply(request, seller);
+
+        await _sellerRepository.AddAsync(seller);
+
+        _loggingService.LogInformation($"Seller created: {seller.Id} '{seller.Name}'.");
+        return ToResponse(seller);
     }
 
-    public void UpdateSeller(Seller seller)
+    public async Task UpdateAsync(int id, SellerRequest request)
     {
-        var exists = _sellerRepository.GetByIdAsync(seller.Id).Result;
-        
-        if (exists is null)
-            throw new KeyNotFoundException("Seller to update not found");
+        var seller = await GetExistingAsync(id);
+        Apply(request, seller);
 
-        _sellerRepository.UpdateAsync(seller);
+        await _sellerRepository.UpdateAsync(seller);
+
+        _loggingService.LogInformation($"Seller updated: {seller.Id} '{seller.Name}'.");
     }
 
-    public void DeleteSeller(Seller seller)
+    public async Task DeleteAsync(int id)
     {
-        var exists = _sellerRepository.GetByIdAsync(seller.Id).Result;
+        await GetExistingAsync(id);
+        await _sellerRepository.DeleteAsync(id);
 
-        if (exists is null)
-            throw new KeyNotFoundException("Seller not found");
-
-        _sellerRepository.DeleteAsync(seller.Id);
+        _loggingService.LogInformation($"Seller deleted: {id}.");
     }
+
+    private async Task<Seller> GetExistingAsync(int id)
+    {
+        return await _sellerRepository.GetByIdAsync(id)
+            ?? throw new NotFoundException($"Seller {id} not found.");
+    }
+
+    private static void Apply(SellerRequest request, Seller seller)
+    {
+        seller.Name = request.Name.Trim();
+        seller.Birthday = request.Birthday!.Value;
+    }
+
+    private static SellerResponse ToResponse(Seller seller) => new()
+    {
+        Id = seller.Id,
+        Name = seller.Name,
+        Birthday = seller.Birthday
+    };
 }

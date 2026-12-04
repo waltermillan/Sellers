@@ -1,107 +1,71 @@
 using Core.DTOs;
-using Core.Entities;
 using Core.Interfases;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
+// Thin controller: translates HTTP requests into calls to the seller service.
+// Missing records (404) and broken business rules (400) are handled by the global exception handler.
 [Authorize]
 [ApiController]
 [Route("api/sellers")]
 public class SellerController : ControllerBase
 {
-    private readonly ISellerRepository _sellerRepository;
-    private readonly ILoggingService _loggingService;
+    private const int DefaultPageSize = 20;
 
-    public SellerController(ISellerRepository sellerRepository, ILoggingService loggingService)
+    private readonly ISellerService _sellerService;
+
+    public SellerController(ISellerService sellerService)
     {
-        _sellerRepository = sellerRepository;
-        _loggingService = loggingService;
+        _sellerService = sellerService;
     }
 
+    // Without paging parameters the whole list is returned; with them, one page plus the total in X-Total-Count
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<IEnumerable<SellerResponse>>> GetAll([FromQuery] int? page = null, [FromQuery] int? pageSize = null)
     {
-        // Without paging parameters the whole list is returned
         if (page is null && pageSize is null)
-        {
-            var sellers = await _sellerRepository.GetAllAsync();
-            return Ok(sellers.Select(ToResponse));
-        }
+            return Ok(await _sellerService.GetAllAsync());
 
-        var pageNumber = page ?? 1;
-        var size = pageSize ?? 20;
-        if (pageNumber < 1 || size < 1 || size > 100)
-            return BadRequest(new { Message = "page must be 1 or greater and pageSize between 1 and 100." });
-
-        var (items, totalCount) = await _sellerRepository.GetPageAsync(pageNumber, size);
+        var (items, totalCount) = await _sellerService.GetPageAsync(page ?? 1, pageSize ?? DefaultPageSize);
         Response.Headers["X-Total-Count"] = totalCount.ToString();
-        return Ok(items.Select(ToResponse));
+        return Ok(items);
     }
 
     [HttpGet("{id}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<SellerResponse>> GetById(int id)
     {
-        var seller = await _sellerRepository.GetByIdAsync(id);
-        return seller is null ? NotFound() : Ok(ToResponse(seller));
+        return Ok(await _sellerService.GetByIdAsync(id));
     }
 
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<SellerResponse>> Create([FromBody] SellerRequest request)
     {
-        var seller = new Seller
-        {
-            Name = request.Name.Trim(),
-            Birthday = request.Birthday!.Value
-        };
-
-        await _sellerRepository.AddAsync(seller);
-
-        _loggingService.LogInformation($"Seller created: {seller.Id} '{seller.Name}'.");
-        return CreatedAtAction(nameof(GetById), new { id = seller.Id }, ToResponse(seller));
+        var seller = await _sellerService.CreateAsync(request);
+        return CreatedAtAction(nameof(GetById), new { id = seller.Id }, seller);
     }
 
     [HttpPut("{id}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<ActionResult> Update(int id, [FromBody] SellerRequest request)
+    public async Task<IActionResult> Update(int id, [FromBody] SellerRequest request)
     {
-        var seller = await _sellerRepository.GetByIdAsync(id);
-        if (seller is null)
-            return NotFound();
-
-        seller.Name = request.Name.Trim();
-        seller.Birthday = request.Birthday!.Value;
-
-        await _sellerRepository.UpdateAsync(seller);
-
-        _loggingService.LogInformation($"Seller updated: {seller.Id} '{seller.Name}'.");
+        await _sellerService.UpdateAsync(id, request);
         return NoContent();
     }
 
     [HttpDelete("{id}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<ActionResult> Delete(int id)
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Delete(int id)
     {
-        await _sellerRepository.DeleteAsync(id);
-        _loggingService.LogInformation($"Seller deleted: {id}.");
+        await _sellerService.DeleteAsync(id);
         return NoContent();
     }
-
-    private static SellerResponse ToResponse(Seller seller) => new()
-    {
-        Id = seller.Id,
-        Name = seller.Name,
-        Birthday = seller.Birthday
-    };
 }

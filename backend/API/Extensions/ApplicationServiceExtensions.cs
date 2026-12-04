@@ -29,6 +29,7 @@ public static class ApplicationServiceExtensions
         services.AddScoped<ISaleHistoricRepository, SaleHistoricRepository>();
         services.AddScoped<ISalesProcessingService, SalesProcessingService>();
         services.AddScoped<ISaleService, SaleService>();
+        services.AddScoped<ISellerService, SellerService>();
 
         services.AddScoped<SaleDTOService>();
 
