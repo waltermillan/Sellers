@@ -12,6 +12,7 @@ Sales management application: sellers, buyers, products and sales, with sales pr
   - **Frontend**: every screen except the login is protected by an auth guard; visitors without a valid session are sent to the login page.
   - **Sales list**: moved into an application service. A missing sale returns 404 instead of 500, and the related tables are loaded once instead of three queries per sale.
   - **CI**: the backend now builds and tests on Linux. 71 backend tests (61 unit and 10 integration) and 36 frontend tests run on every push.
+  - **Operations**: `GET /health` reports whether the API and the database are up (503 when the database is down); the CI shows a code coverage report on every run.
   - **Docs**: architecture diagram and screenshots in this README.
 
 - **04/12/2026**: Application services layer:
@@ -66,8 +67,9 @@ Practice full-stack development with .NET (C#), SQL and Angular (TypeScript), ap
   - `API`: thin controllers, JWT authentication, global error handling, configuration
 - **Security**: JWT Bearer authentication, PBKDF2 password hashing, secrets in `user-secrets`
 - **Logging**: Serilog (rolling daily files in `logs/`)
+- **Health check**: `GET /health` (no token needed) returns the API and database status as JSON, and 503 when the database is down
 - **Validation and errors**: DTOs with data annotations; global exception handler with `ProblemDetails`
-- **Tests**: unit tests (xUnit + Moq) and API integration tests (`WebApplicationFactory` with an in-memory database), run on every push by GitHub Actions
+- **Tests**: unit tests (xUnit + Moq) and API integration tests (`WebApplicationFactory` with an in-memory database), run on every push by GitHub Actions, with a line and branch coverage report in each run
 
 ### 💻 Frontend (`frontend/`)
 
