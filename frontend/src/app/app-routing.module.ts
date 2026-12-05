@@ -29,30 +29,31 @@ import { InfoUsersComponent } from './info-users/info-users.component';
 
 import { LoginComponent } from './login/login.component';
 import { PrincipalComponent } from './principal/principal.component';
+import { authGuard } from './services/auth.guard';
 
 const routes: Routes = [
   { path: 'login', component: LoginComponent },
   { path: '', redirectTo: '/login', pathMatch: 'full' },
-  { path: 'principal', component: PrincipalComponent },
-  { path: 'info-sellers', component: InfoSellersComponent },
-  { path: 'add-sellers', component: AddSellersComponent },
-  { path: 'update-sellers', component: UpdateSellersComponent },
-  { path: 'delete-sellers', component: DeleteSellersComponent },
-  { path: 'info-buyers', component: InfoBuyersComponent },
-  { path: 'add-buyers', component: AddBuyersComponent },
-  { path: 'update-buyers', component: UpdateBuyersComponent },
-  { path: 'delete-buyers', component: DeleteBuyersComponent },
-  { path: 'info-products', component: InfoProductsComponent },
-  { path: 'add-products', component: AddProductsComponent },
-  { path: 'update-products', component: UpdateProductsComponent },
-  { path: 'delete-products', component: DeleteProductsComponent },
-  { path: 'info-sales', component: InfoSalesComponent },
-  { path: 'add-sales', component: AddSalesComponent },
-  { path: 'update-sales', component: UpdateSalesComponent },
-  { path: 'delete-sales', component: DeleteSalesComponent },
-  { path: 'info-users', component: InfoUsersComponent },
-  { path: 'info-sales-processed', component: InfoSalesProcessedComponent },
-  { path: 'info-sales-historic', component: InfoSalesHistoricComponent },
+  { path: 'principal', component: PrincipalComponent, canActivate: [authGuard] },
+  { path: 'info-sellers', component: InfoSellersComponent, canActivate: [authGuard] },
+  { path: 'add-sellers', component: AddSellersComponent, canActivate: [authGuard] },
+  { path: 'update-sellers', component: UpdateSellersComponent, canActivate: [authGuard] },
+  { path: 'delete-sellers', component: DeleteSellersComponent, canActivate: [authGuard] },
+  { path: 'info-buyers', component: InfoBuyersComponent, canActivate: [authGuard] },
+  { path: 'add-buyers', component: AddBuyersComponent, canActivate: [authGuard] },
+  { path: 'update-buyers', component: UpdateBuyersComponent, canActivate: [authGuard] },
+  { path: 'delete-buyers', component: DeleteBuyersComponent, canActivate: [authGuard] },
+  { path: 'info-products', component: InfoProductsComponent, canActivate: [authGuard] },
+  { path: 'add-products', component: AddProductsComponent, canActivate: [authGuard] },
+  { path: 'update-products', component: UpdateProductsComponent, canActivate: [authGuard] },
+  { path: 'delete-products', component: DeleteProductsComponent, canActivate: [authGuard] },
+  { path: 'info-sales', component: InfoSalesComponent, canActivate: [authGuard] },
+  { path: 'add-sales', component: AddSalesComponent, canActivate: [authGuard] },
+  { path: 'update-sales', component: UpdateSalesComponent, canActivate: [authGuard] },
+  { path: 'delete-sales', component: DeleteSalesComponent, canActivate: [authGuard] },
+  { path: 'info-users', component: InfoUsersComponent, canActivate: [authGuard] },
+  { path: 'info-sales-processed', component: InfoSalesProcessedComponent, canActivate: [authGuard] },
+  { path: 'info-sales-historic', component: InfoSalesHistoricComponent, canActivate: [authGuard] },
 ];
 
 @NgModule({
