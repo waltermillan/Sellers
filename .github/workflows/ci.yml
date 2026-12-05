@@ -8,8 +8,7 @@ on:
 
 jobs:
   backend:
-    # The unit tests load their JSON fixtures with Windows-style paths
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
