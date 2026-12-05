@@ -1,103 +1,81 @@
-﻿using Core.DTOs;
+using Core.DTOs;
+using Core.Entities;
+using Core.Exceptions;
 using Core.Interfases;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
-namespace Core.Services
+namespace Core.Services;
+
+// Builds the sales list shown in the UI. Related tables are loaded once
+// and joined in memory, instead of three queries per sale (N+1).
+public class SaleDTOService : ISaleDTOService
 {
-    public class SaleDTOService
+    private readonly ISaleRepository _saleRepository;
+    private readonly IBuyerRepository _buyerRepository;
+    private readonly ISellerRepository _sellerRepository;
+    private readonly IProductRepository _productRepository;
+
+    public SaleDTOService(ISaleRepository saleRepository,
+                          IBuyerRepository buyerRepository,
+                          ISellerRepository sellerRepository,
+                          IProductRepository productRepository)
     {
-        private readonly ISaleRepository _saleRepository;
-        private readonly IBuyerRepository _buyerRepository;
-        private readonly ISellerRepository _sellerRepository;
-        private readonly IProductRepository _productRepository;
-
-        public SaleDTOService(ISaleRepository saleRepository,
-                              IBuyerRepository buyerRepository,
-                              ISellerRepository sellerRepository,
-                              IProductRepository productRepository)
-        {
-            _saleRepository = saleRepository;
-            _buyerRepository = buyerRepository;
-            _sellerRepository = sellerRepository;
-            _productRepository = productRepository;
-        }
-
-        public async Task<SaleDTO> GetSaleAsync(int saleId)
-        {
-            var sale = await _saleRepository.GetByIdAsync(saleId);
-            var buyer = await _buyerRepository.GetByIdAsync(sale.IdBuyer);
-            var seller = await _sellerRepository.GetByIdAsync(sale.IdSeller);
-            var product = await _productRepository.GetByIdAsync(sale.IdProduct);
-
-            if (sale == null || buyer == null || seller == null || product == null)
-            {
-                return null;
-            }
-
-            var saleDTO = new SaleDTO
-            {
-                Id = sale.Id,
-
-                IdSeller = seller.Id,
-                SellerName = seller.Name,
-
-                IdBuyer = buyer.Id,
-                BuyerName = buyer.Name,
-
-                IdProduct = product.Id,
-                ProductName = product.Name,
-
-                Quantity = sale.Quantity,
-                Amount = sale.Amount,
-
-                Date = sale.Date
-            };
-
-            return saleDTO;
-        }
-
-        public async Task<IEnumerable<SaleDTO>> GetAllSalesAsync()
-        {
-            var sales = await _saleRepository.GetAllAsync();
-
-            if (sales is null || !sales.Any())
-
-                return Enumerable.Empty<SaleDTO>();
-
-            var salesDTO = new List<SaleDTO>();
-
-            foreach (var sale in sales)
-            {
-                var buyer = await _buyerRepository.GetByIdAsync(sale.IdBuyer);
-                var seller = await _sellerRepository.GetByIdAsync(sale.IdSeller);
-                var product = await _productRepository.GetByIdAsync(sale.IdProduct);
-
-                if (buyer is null || seller is null || product is null)
-                    continue;
-
-                var saleDTO = new SaleDTO
-                {
-                    Id = sale.Id,
-                    IdSeller = seller.Id,
-                    SellerName = seller.Name,
-                    IdBuyer = buyer.Id,
-                    BuyerName = buyer.Name,
-                    IdProduct = product.Id,
-                    ProductName = product.Name,
-                    Quantity = sale.Quantity,
-                    Amount = sale.Amount,
-                    Date = sale.Date
-                };
-
-                salesDTO.Add(saleDTO);
-            }
-
-            return salesDTO;
-        }
-
+        _saleRepository = saleRepository;
+        _buyerRepository = buyerRepository;
+        _sellerRepository = sellerRepository;
+        _productRepository = productRepository;
     }
+
+    public async Task<IEnumerable<SaleDTO>> GetAllAsync()
+    {
+        var sales = (await _saleRepository.GetAllAsync()).ToList();
+        if (sales.Count == 0)
+            return Enumerable.Empty<SaleDTO>();
+
+        var buyers = (await _buyerRepository.GetAllAsync()).ToDictionary(b => b.Id);
+        var sellers = (await _sellerRepository.GetAllAsync()).ToDictionary(s => s.Id);
+        var products = (await _productRepository.GetAllAsync()).ToDictionary(p => p.Id);
+
+        var result = new List<SaleDTO>();
+        foreach (var sale in sales)
+        {
+            // Foreign keys keep the data consistent; skip a sale if anything is missing anyway
+            if (buyers.TryGetValue(sale.IdBuyer, out var buyer) &&
+                sellers.TryGetValue(sale.IdSeller, out var seller) &&
+                products.TryGetValue(sale.IdProduct, out var product))
+            {
+                result.Add(ToDto(sale, seller, buyer, product));
+            }
+        }
+
+        return result;
+    }
+
+    public async Task<SaleDTO> GetByIdAsync(int id)
+    {
+        var sale = await _saleRepository.GetByIdAsync(id)
+            ?? throw new NotFoundException($"Sale {id} not found.");
+
+        var buyer = await _buyerRepository.GetByIdAsync(sale.IdBuyer);
+        var seller = await _sellerRepository.GetByIdAsync(sale.IdSeller);
+        var product = await _productRepository.GetByIdAsync(sale.IdProduct);
+
+        if (buyer is null || seller is null || product is null)
+            throw new NotFoundException($"Sale {id} references a record that no longer exists.");
+
+        return ToDto(sale, seller, buyer, product);
+    }
+
+    private static SaleDTO ToDto(Sale sale, Seller seller, Buyer buyer, Product product) => new()
+    {
+        Id = sale.Id,
+        IdSeller = seller.Id,
+        SellerName = seller.Name,
+        IdBuyer = buyer.Id,
+        BuyerName = buyer.Name,
+        IdProduct = product.Id,
+        ProductName = product.Name,
+        Quantity = sale.Quantity,
+        Amount = sale.Amount,
+        Date = sale.Date
+    };
 }

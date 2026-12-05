@@ -146,6 +146,15 @@ namespace Tests.IntegrationTests
             Assert.Contains("User 'user.test' already exists.", body);
         }
         [Fact]
+        public async Task GetSaleDto_ThatDoesNotExist_Returns404()
+        {
+            var client = await CreateClientAsync("user.test");
+
+            var response = await client.GetAsync("/api/sales/999999/dto");
+
+            Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        }
+        [Fact]
         public async Task CreateSeller_Underage_Returns400WithReason()
         {
             var client = await CreateClientAsync("user.test");

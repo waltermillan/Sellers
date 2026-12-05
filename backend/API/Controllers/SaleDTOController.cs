@@ -1,50 +1,34 @@
-using Microsoft.AspNetCore.Authorization;
-using Core.Entities;
+using Core.DTOs;
 using Core.Interfases;
-using Core.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
+// Thin controller: sales with the names of their seller, buyer and product.
+// Missing records (404) are handled by the global exception handler.
 [Authorize]
 [ApiController]
 [Route("api/sales")]
 public class SaleDTOController : ControllerBase
 {
-    private readonly SaleDTOService _saleDTOService;
-    private readonly ILoggingService _loggingService;
+    private readonly ISaleDTOService _saleDTOService;
 
-    public SaleDTOController(SaleDTOService saleDTOService, ILoggingService loggingService)
+    public SaleDTOController(ISaleDTOService saleDTOService)
     {
         _saleDTOService = saleDTOService;
-        _loggingService = loggingService;
-    }
-
-    [HttpGet("{id}/dto")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<IActionResult> GetSaleDTO(int id)
-    {
-        var saleDTO = await _saleDTOService.GetSaleAsync(id);
-
-        if (saleDTO is null)
-            return NotFound();
-
-        return Ok(saleDTO);
     }
 
     [HttpGet("dto")]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<IActionResult> GetAllSales()
+    public async Task<ActionResult<IEnumerable<SaleDTO>>> GetAllSales()
     {
-        var sales = await _saleDTOService.GetAllSalesAsync();
+        return Ok(await _saleDTOService.GetAllAsync());
+    }
 
-        if (sales is null || !sales.Any())
-        {
-            return NoContent();
-        }
-
-        return Ok(sales);
+    [HttpGet("{id}/dto")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<SaleDTO>> GetSaleDTO(int id)
+    {
+        return Ok(await _saleDTOService.GetByIdAsync(id));
     }
 }
