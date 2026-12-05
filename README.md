@@ -8,6 +8,12 @@ Sales management application: sellers, buyers, products and sales, with sales pr
 
 ## 📅 Changelog
 
+- **05/12/2026**: Cleanup and polish:
+  - **Frontend**: every screen except the login is protected by an auth guard; visitors without a valid session are sent to the login page.
+  - **Sales list**: moved into an application service. A missing sale returns 404 instead of 500, and the related tables are loaded once instead of three queries per sale.
+  - **CI**: the backend now builds and tests on Linux. 71 backend tests (61 unit and 10 integration) and 36 frontend tests run on every push.
+  - **Docs**: architecture diagram and screenshots in this README.
+
 - **04/12/2026**: Application services layer:
   - **Thin controllers**: every controller (sales, sellers, products, buyers and users) now delegates to an application service in `Core/Services` (`ISaleService`, `ISellerService`, `IProductService`, `IBuyerService`, `IUserService`). The services hold the business rules, mapping and logging; the controllers only translate HTTP requests and responses.
   - **Errors**: services throw `NotFoundException` (404), `BusinessRuleException` (400) and `ConflictException` (409), which the global exception handler turns into `ProblemDetails`. Duplicate user names return 409 and the UI shows the reason.
@@ -50,7 +56,7 @@ Practice full-stack development with .NET (C#), SQL and Angular (TypeScript), ap
 
 ---
 
-## 🚀 Features
+## 📸 Screenshots  | Login | Sellers (paginated) | |---|---| | ![Login](docs/screenshots/login.png) | ![Sellers](docs/screenshots/sellers.png) | | **Sales** | **Users (Admin view)** | | ![Sales](docs/screenshots/sales.png) | ![Users](docs/screenshots/users.png) |  ---  ## 🚀 Features
 
 ### 🔧 Backend (`backend/`)
 
