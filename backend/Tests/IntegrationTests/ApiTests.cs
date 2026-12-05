@@ -155,6 +155,19 @@ namespace Tests.IntegrationTests
             Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         }
         [Fact]
+        public async Task Health_WithoutToken_ReportsHealthyDatabase()
+        {
+            var client = await CreateClientAsync();
+
+            var response = await client.GetAsync("/health");
+            var body = await response.Content.ReadAsStringAsync();
+
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            Assert.Contains("\"status\":\"Healthy\"", body);
+            Assert.Contains("\"name\":\"database\"", body);
+        }
+
+        [Fact]
         public async Task CreateSeller_Underage_Returns400WithReason()
         {
             var client = await CreateClientAsync("user.test");
