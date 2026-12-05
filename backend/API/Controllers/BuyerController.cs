@@ -1,4 +1,5 @@
 using Core.DTOs;
+using Core.Helpers;
 using Core.Interfases;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -17,11 +18,18 @@ public class BuyerController : ControllerBase
         _buyerService = buyerService;
     }
 
+    // Without paging parameters the whole list is returned; with them, one page plus the total in X-Total-Count
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<ActionResult<IEnumerable<BuyerResponse>>> GetAll()
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<IEnumerable<BuyerResponse>>> GetAll([FromQuery] int? page = null, [FromQuery] int? pageSize = null)
     {
-        return Ok(await _buyerService.GetAllAsync());
+        if (page is null && pageSize is null)
+            return Ok(await _buyerService.GetAllAsync());
+
+        var (items, totalCount) = await _buyerService.GetPageAsync(page ?? 1, pageSize ?? Paging.DefaultPageSize);
+        Response.Headers["X-Total-Count"] = totalCount.ToString();
+        return Ok(items);
     }
 
     [HttpGet("{id}")]

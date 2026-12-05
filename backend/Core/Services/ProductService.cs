@@ -1,6 +1,7 @@
 using Core.DTOs;
 using Core.Entities;
 using Core.Exceptions;
+using Core.Helpers;
 using Core.Interfases;
 
 namespace Core.Services;
@@ -21,6 +22,14 @@ public class ProductService : IProductService
     {
         var products = await _productRepository.GetAllAsync();
         return products.Select(ToResponse);
+    }
+
+    public async Task<(IEnumerable<ProductResponse> Items, int TotalCount)> GetPageAsync(int page, int pageSize)
+    {
+        Paging.Validate(page, pageSize);
+
+        var (items, totalCount) = await _productRepository.GetPageAsync(page, pageSize);
+        return (items.Select(ToResponse), totalCount);
     }
 
     public async Task<ProductResponse> GetByIdAsync(int id)

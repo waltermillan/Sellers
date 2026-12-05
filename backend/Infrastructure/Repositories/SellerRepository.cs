@@ -16,16 +16,9 @@ public class SellerRepository : ISellerRepository
         return await _context.Sellers.ToListAsync();
     }
 
-    public async Task<(IEnumerable<Seller> Items, int TotalCount)> GetPageAsync(int page, int pageSize)
+    public Task<(IEnumerable<Seller> Items, int TotalCount)> GetPageAsync(int page, int pageSize)
     {
-        var totalCount = await _context.Sellers.CountAsync();
-        var items = await _context.Sellers
-            .OrderBy(s => s.Id)
-            .Skip((page - 1) * pageSize)
-            .Take(pageSize)
-            .ToListAsync();
-
-        return (items, totalCount);
+        return _context.Sellers.OrderBy(s => s.Id).ToPageAsync(page, pageSize);
     }
 
     public async Task<Seller> GetByIdAsync(int id)

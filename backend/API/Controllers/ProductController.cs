@@ -1,4 +1,5 @@
 using Core.DTOs;
+using Core.Helpers;
 using Core.Interfases;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -17,11 +18,18 @@ public class ProductController : ControllerBase
         _productService = productService;
     }
 
+    // Without paging parameters the whole list is returned; with them, one page plus the total in X-Total-Count
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<ActionResult<IEnumerable<ProductResponse>>> GetAll()
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<IEnumerable<ProductResponse>>> GetAll([FromQuery] int? page = null, [FromQuery] int? pageSize = null)
     {
-        return Ok(await _productService.GetAllAsync());
+        if (page is null && pageSize is null)
+            return Ok(await _productService.GetAllAsync());
+
+        var (items, totalCount) = await _productService.GetPageAsync(page ?? 1, pageSize ?? Paging.DefaultPageSize);
+        Response.Headers["X-Total-Count"] = totalCount.ToString();
+        return Ok(items);
     }
 
     [HttpGet("{id}")]

@@ -24,6 +24,12 @@ public class SaleRepository : ISaleRepository
         return await _context.Sales.ToListAsync();
     }
 
+    // Newest sales first, the same order the sales screen uses
+    public Task<(IEnumerable<Sale> Items, int TotalCount)> GetPageAsync(int page, int pageSize)
+    {
+        return _context.Sales.OrderByDescending(s => s.Date).ThenByDescending(s => s.Id).ToPageAsync(page, pageSize);
+    }
+
     public async Task<Sale> GetByIdAsync(int id)
     {
         return await _context.Sales.FindAsync(id);

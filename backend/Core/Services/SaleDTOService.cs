@@ -1,6 +1,7 @@
 using Core.DTOs;
 using Core.Entities;
 using Core.Exceptions;
+using Core.Helpers;
 using Core.Interfases;
 
 namespace Core.Services;
@@ -27,7 +28,20 @@ public class SaleDTOService : ISaleDTOService
 
     public async Task<IEnumerable<SaleDTO>> GetAllAsync()
     {
-        var sales = (await _saleRepository.GetAllAsync()).ToList();
+        return await WithNamesAsync(await _saleRepository.GetAllAsync());
+    }
+
+    public async Task<(IEnumerable<SaleDTO> Items, int TotalCount)> GetPageAsync(int page, int pageSize)
+    {
+        Paging.Validate(page, pageSize);
+
+        var (sales, totalCount) = await _saleRepository.GetPageAsync(page, pageSize);
+        return (await WithNamesAsync(sales), totalCount);
+    }
+
+    private async Task<IEnumerable<SaleDTO>> WithNamesAsync(IEnumerable<Sale> saleList)
+    {
+        var sales = saleList.ToList();
         if (sales.Count == 0)
             return Enumerable.Empty<SaleDTO>();
 

@@ -11,6 +11,7 @@ namespace Core.Interfases
     {
         Task<Buyer> GetByIdAsync(int id);
         Task<IEnumerable<Buyer>> GetAllAsync();
+        Task<(IEnumerable<Buyer> Items, int TotalCount)> GetPageAsync(int page, int pageSize);
         Task AddAsync(Buyer buyer);
         Task UpdateAsync(Buyer buyer);
         Task DeleteAsync(int id);

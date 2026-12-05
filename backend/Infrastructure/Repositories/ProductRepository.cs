@@ -16,6 +16,11 @@ public class ProductRepository : IProductRepository
         return await _context.Products.ToListAsync();
     }
 
+    public Task<(IEnumerable<Product> Items, int TotalCount)> GetPageAsync(int page, int pageSize)
+    {
+        return _context.Products.OrderBy(p => p.Id).ToPageAsync(page, pageSize);
+    }
+
     public async Task<Product> GetByIdAsync(int id)
     {
         return await _context.Products.FindAsync(id);

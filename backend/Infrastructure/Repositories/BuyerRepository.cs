@@ -16,6 +16,11 @@ public class BuyerRepository : IBuyerRepository
         return await _context.Buyers.ToListAsync();
     }
 
+    public Task<(IEnumerable<Buyer> Items, int TotalCount)> GetPageAsync(int page, int pageSize)
+    {
+        return _context.Buyers.OrderBy(b => b.Id).ToPageAsync(page, pageSize);
+    }
+
     public async Task<Buyer> GetByIdAsync(int id)
     {
         return await _context.Buyers.FindAsync(id);

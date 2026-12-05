@@ -168,6 +168,26 @@ namespace Tests.IntegrationTests
         }
 
         [Fact]
+        public async Task GetProducts_WithPaging_ReturnsTotalCountHeader()
+        {
+            var client = await CreateClientAsync("user.test");
+
+            var response = await client.GetAsync("/api/products?page=1&pageSize=5");
+
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            Assert.True(response.Headers.Contains("X-Total-Count"));
+        }
+
+        [Fact]
+        public async Task GetSalesDto_WithInvalidPage_Returns400()
+        {
+            var client = await CreateClientAsync("user.test");
+
+            var response = await client.GetAsync("/api/sales/dto?page=0&pageSize=10");
+
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        }
+        [Fact]
         public async Task CreateSeller_Underage_Returns400WithReason()
         {
             var client = await CreateClientAsync("user.test");

@@ -1,6 +1,7 @@
 using Core.DTOs;
 using Core.Entities;
 using Core.Exceptions;
+using Core.Helpers;
 using Core.Interfases;
 
 namespace Core.Services;
@@ -8,7 +9,7 @@ namespace Core.Services;
 // Application logic for sellers. The controller only translates HTTP requests into these calls.
 public class SellerService : ISellerService
 {
-    public const int MaxPageSize = 100;
+    public const int MaxPageSize = Paging.MaxPageSize;
 
     private readonly ISellerRepository _sellerRepository;
     private readonly ILoggingService _loggingService;
@@ -27,8 +28,7 @@ public class SellerService : ISellerService
 
     public async Task<(IEnumerable<SellerResponse> Items, int TotalCount)> GetPageAsync(int page, int pageSize)
     {
-        if (page < 1 || pageSize < 1 || pageSize > MaxPageSize)
-            throw new BusinessRuleException($"page must be 1 or greater and pageSize between 1 and {MaxPageSize}.");
+        Paging.Validate(page, pageSize);
 
         var (items, totalCount) = await _sellerRepository.GetPageAsync(page, pageSize);
         return (items.Select(ToResponse), totalCount);
