@@ -27,6 +27,7 @@ import { PrincipalComponent } from './principal/principal.component';
 import { InfoUsersComponent } from './info-users/info-users.component';
 import { InfoSalesProcessedComponent } from './info-sales-processed/info-sales-processed.component';
 import { InfoSalesHistoricComponent } from './info-sales-historic/info-sales-historic.component';
+import { PagerComponent } from './pager/pager.component';
 
 
 @NgModule({
@@ -57,7 +58,8 @@ import { InfoSalesHistoricComponent } from './info-sales-historic/info-sales-his
   imports: [
     BrowserModule,
     AppRoutingModule,
-    FormsModule
+    FormsModule,
+    PagerComponent
   ],
   providers: [
     provideHttpClient(withInterceptorsFromDi(), withInterceptors([authInterceptor]), withFetch())

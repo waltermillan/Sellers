@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient, withInterceptorsFromDi, withFetch } from '@angular/common/http';
 
 import { InfoSellersComponent } from './info-sellers.component';
+import { PagerComponent } from '../pager/pager.component';
 
 describe('InfoSellersComponent', () => {
   let component: InfoSellersComponent;
@@ -11,6 +12,7 @@ describe('InfoSellersComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [InfoSellersComponent],
+      imports: [PagerComponent],
       providers: [
         InfoSellersComponent,
         provideHttpClient(withInterceptorsFromDi(), withFetch()), provideHttpClientTesting() 

@@ -33,11 +33,7 @@
   </tr>
 </table>
 
-<div class="d-flex justify-content-center align-items-center gap-2 my-2" *ngIf="totalCount > pageSize">
-  <button type="button" class="btn btn-outline-primary btn-sm" (click)="goToPage(page - 1)" [disabled]="page === 1">Previous</button>
-  <span>Page {{ page }} of {{ totalPages }} ({{ totalCount }} sellers)</span>
-  <button type="button" class="btn btn-outline-primary btn-sm" (click)="goToPage(page + 1)" [disabled]="page === totalPages">Next</button>
-</div>
+<app-pager [page]="page" [pageSize]="pageSize" [totalCount]="totalCount" label="sellers" (pageChange)="goToPage($event)"></app-pager>
 
 <div>
   <table style="width: 100%">

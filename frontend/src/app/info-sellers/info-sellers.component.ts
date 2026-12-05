@@ -19,10 +19,6 @@ export class InfoSellersComponent implements OnInit {
   public totalCount = 0;
   public allSellers: Seller[] = [];
 
-  get totalPages(): number {
-    return Math.max(1, Math.ceil(this.totalCount / this.pageSize));
-  }
-
   constructor(
     private sellerService: SellerService,
     public messageService: MessageService,
@@ -72,9 +68,6 @@ export class InfoSellersComponent implements OnInit {
   }
 
   goToPage(page: number): void {
-    if (page < 1 || page > this.totalPages) {
-      return;
-    }
     this.page = page;
     this.getAllSellers();
   }
