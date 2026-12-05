@@ -8,6 +8,8 @@ Sales management application: sellers, buyers, products and sales, with sales pr
 
 ## 📅 Changelog
 
+- **06/12/2026**: Pagination: products, buyers and sales are paged by the API (`page`, `pageSize`, total in `X-Total-Count`) and in the UI with a shared pager component; Excel and PDF exports still include the whole list. Products with no stock are now listed too.
+
 - **05/12/2026**: Cleanup and polish:
   - **Frontend**: every screen except the login is protected by an auth guard; visitors without a valid session are sent to the login page.
   - **Sales list**: moved into an application service. A missing sale returns 404 instead of 500, and the related tables are loaded once instead of three queries per sale.
@@ -179,7 +181,7 @@ The seed data includes three demo users, all with the password **`Demo1234`**:
 
 ## 🗺️ Roadmap
 
-- Pagination for the remaining lists (sellers are already paginated)
+- Pagination for processed sales, sales history and users
 
 ---
 

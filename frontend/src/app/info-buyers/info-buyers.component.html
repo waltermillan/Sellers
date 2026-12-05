@@ -4,9 +4,11 @@
     class="table table-bordered"
     style="width: 100%; border-collapse: collapse"
   >
-    <th>ID</th>
-    <th>Name</th>
-    <th>Social Security Number</th>
+    <tr>
+      <th>ID</th>
+      <th>Name</th>
+      <th>Social Security Number</th>
+    </tr>
     <tbody>
       <tr *ngFor="let b of buyers">
         <td>{{ b.id }}</td>
@@ -17,15 +19,30 @@
   </table>
 </div>
 
+<!-- Full list used only for exporting; kept off-screen because the PDF export skips hidden tables -->
+<table id="tblBuyersExport" style="position: absolute; left: -10000px" *ngIf="allBuyers.length > 0">
+  <tr>
+    <th>ID</th>
+    <th>Name</th>
+    <th>Social Security Number</th>
+  </tr>
+  <tr *ngFor="let b of allBuyers">
+    <td>{{ b.id }}</td>
+    <td>{{ b.name }}</td>
+    <td>{{ b.socialSecurityNumber }}</td>
+  </tr>
+</table>
+
+<app-pager [page]="page" [pageSize]="pageSize" [totalCount]="totalCount" label="buyers" (pageChange)="goToPage($event)"></app-pager>
+
 <div>
   <table style="width: 100%">
     <tr>
-      <td *ngIf="buyers.length > 0; else msgNoData">
+      <td *ngIf="totalCount > 0; else msgNoData">
         <img
           src="assets/images/excel.svg"
           style="max-width: 30px; max-height: 30px"
           (click)="exportToExcel()"
-          class="cursor-img"
           class="cursor-img"
           title="Export to EXCEL"
         />
@@ -33,7 +50,6 @@
           src="assets/images/pdf.svg"
           style="max-width: 30px; max-height: 30px"
           (click)="exportToPDF()"
-          class="cursor-img"
           class="cursor-img"
           title="Export to PDF"
         />
