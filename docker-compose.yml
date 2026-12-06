@@ -1,0 +1,41 @@
+# Runs the whole application with one command:  docker compose up --build
+# The passwords and the JWT key below are demo values for local use only.
+services:
+  oracle:
+    image: gvenzl/oracle-xe:21-slim
+    environment:
+      ORACLE_PASSWORD: SysDemo2026
+      APP_USER: SELLER_APP
+      APP_USER_PASSWORD: SellerDemo2026
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+      - ./database:/opt/sellers/database:ro
+      - ./docker/oracle-init:/container-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  api:
+    build: ./backend
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__ConnectionDB: "User Id=SELLER_APP;Password=SellerDemo2026;Data Source=oracle:1521/XEPDB1"
+      Jwt__Key: "shRF5OY49phU9D/reITplM7tRk3/aEa0RY7hVk0l/cg="
+    ports:
+      - "5184:8080"
+    depends_on:
+      oracle:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "4200:80"
+    depends_on:
+      - api
+
+volumes:
+  oracle-data:

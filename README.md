@@ -87,6 +87,21 @@ Practice full-stack development with .NET (C#), SQL and Angular (TypeScript), ap
 
 ---
 
+## 🐳 Run with Docker
+
+The quickest way to try the project: [Docker Desktop](https://www.docker.com/products/docker-desktop/) is the only requirement.
+
+```bash
+docker compose up --build
+```
+
+- The first run downloads Oracle XE (a large image) and creates the database, which takes a few minutes. Wait until the `oracle` logs show `DATABASE IS READY TO USE!`.
+- Then open http://localhost:4200 and log in with `juan.perez` / `Demo1234` (Admin) or `maria.lopez` / `Demo1234` (User).
+- Swagger: http://localhost:5184/swagger · Health check: http://localhost:5184/health
+- The passwords and the JWT key in `docker-compose.yml` are demo values for local use only.
+- `docker compose down` stops everything; `docker compose down -v --rmi all` also deletes the database volume and the images.
+
+---
 ## 🧪 Installation
 
 ### ✅ Prerequisites
